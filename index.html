@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hospital Lumina — Caso Mateo R. | Neurología</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03100a; --bg2:#061a0f; --panel:#0a1f12; --panel2:#0d2616;
+  --border:#1a4a2e; --border2:#0d3020;
+  --glow:#00ffaa; --glow2:#ff4b6e; --glow3:#39ff14; --glow4:#ffcc00; --glow5:#ff8800; --glow6:#cc88ff;
+  --text:#c8f5dc; --muted:#4a8a62; --muted2:#2a5540;
+  --mono:'Share Tech Mono',monospace; --display:'Exo 2',sans-serif; --body:'Rajdhani',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden;font-size:16px;line-height:1.5;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,170,0.01) 2px,rgba(0,255,170,0.01) 4px);pointer-events:none;z-index:9999;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ═══ COVER/LOADING/CHECKIN/INTRO ═══ */
+#s-cover,#s-loading,#s-checkin,#s-intro{
+  align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding:24px;text-align:center;
+  background:radial-gradient(ellipse at 30% 20%,rgba(0,255,170,.1),transparent 55%),
+             radial-gradient(ellipse at 80% 80%,rgba(204,136,255,.07),transparent 50%),
+             linear-gradient(180deg,#020c06 0%,#061a0f 100%);
+}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,170,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,170,.04) 1px,transparent 1px);background-size:48px 48px;animation:gridDrift 30s linear infinite;pointer-events:none;}
+@keyframes gridDrift{to{background-position:0 48px;}}
+
+/* Neuron SVG background deco */
+.neuro-deco{position:absolute;inset:0;pointer-events:none;opacity:.07;}
+
+.entry-wrap{position:relative;z-index:2;width:100%;max-width:520px;}
+.entry-badge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);border:1px solid var(--border);padding:5px 14px;margin-bottom:18px;}
+.entry-title{font-family:var(--display);font-weight:900;font-size:clamp(32px,10vw,56px);color:#fff;line-height:1;margin-bottom:8px;text-transform:uppercase;}
+.entry-title .accent{color:var(--glow);}
+.entry-sub{font-size:14px;color:#8ad4b0;line-height:1.7;margin-bottom:22px;}
+
+/* Brain illustration */
+.hero-brain{width:min(360px,90vw);height:200px;margin:0 auto 24px;position:relative;filter:drop-shadow(0 0 30px rgba(0,255,170,.2));}
+.brain-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140px;height:110px;background:radial-gradient(ellipse at 50% 40%,#15432a,#0a1f12);border:1px solid rgba(0,255,170,.3);border-radius:60% 60% 50% 50%;box-shadow:0 0 30px rgba(0,255,170,.15),inset 0 0 20px rgba(0,255,170,.05);}
+.brain-fold{position:absolute;border:1px solid rgba(0,255,170,.2);border-radius:50%;}
+.brain-fold.f1{width:80px;height:40px;top:20px;left:30px;transform:rotate(-15deg);}
+.brain-fold.f2{width:60px;height:30px;top:35px;left:60px;}
+.brain-fold.f3{width:70px;height:35px;top:15px;left:40px;transform:rotate(10deg);}
+.brain-stem{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:24px;height:50px;background:linear-gradient(180deg,#15432a,#0a1f12);border:1px solid rgba(0,255,170,.25);border-top:none;}
+.cerebellum{position:absolute;left:50%;bottom:52px;transform:translateX(-50%) translateX(30px);width:55px;height:38px;background:radial-gradient(ellipse,#123a20,#0a1f12);border:1px solid rgba(0,255,170,.2);border-radius:50%;}
+/* Neuron dots floating */
+.neuron-dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow);animation:neuronPulse 2s ease infinite;}
+@keyframes neuronPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.6)}}
+.synapse-line{position:absolute;height:1px;background:linear-gradient(90deg,transparent,var(--glow),transparent);opacity:.4;animation:synapseFlash 3s ease infinite;}
+@keyframes synapseFlash{0%,100%{opacity:.1}50%{opacity:.5}}
+
+.loading-shell,.checkin-shell,.brief-shell{background:rgba(6,20,10,.9);border:1px solid var(--border);padding:18px;text-align:left;box-shadow:0 0 34px rgba(0,255,170,.06);backdrop-filter:blur(8px);}
+.loading-shell{max-width:440px;margin:0 auto;}
+.loading-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;}
+.loading-bar-wrap{height:12px;background:#030f06;border:1px solid var(--border2);overflow:hidden;margin:14px 0 10px;}
+.loading-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--glow),#aaffdd);transition:width .35s ease;}
+.loading-steps{display:grid;gap:8px;margin-top:12px;}
+.loading-step{font-family:var(--mono);font-size:10px;color:var(--muted2);letter-spacing:1px;}
+.loading-step.active,.loading-step.done{color:var(--glow);}
+.checkin-shell{max-width:460px;margin:0 auto;}
+.checkin-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;}
+.scanner-box{background:linear-gradient(180deg,rgba(0,255,170,.1),rgba(0,255,170,.02));border:1px solid rgba(0,255,170,.2);padding:14px;margin:14px 0 18px;}
+.scanner-line{height:2px;width:100%;background:var(--glow);box-shadow:0 0 14px var(--glow);animation:scannerMove 1.8s linear infinite;}
+@keyframes scannerMove{0%{transform:translateY(0)}50%{transform:translateY(38px)}100%{transform:translateY(0)}}
+.frontis-mini{width:100%;height:88px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.03);margin-top:10px;position:relative;overflow:hidden;}
+.frontis-mini::before{content:'CONTROL DE INGRESO · ÁREA NEUROLÓGICA';position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--glow);}
+.resident-input{background:rgba(0,255,170,.04);border:none;border-bottom:2px solid var(--glow);color:#fff;font-family:var(--mono);font-size:18px;padding:10px 16px;width:100%;outline:none;text-align:center;letter-spacing:2px;margin-bottom:16px;}
+.resident-input::placeholder{color:var(--muted);font-size:12px;}
+.brief-shell{max-width:480px;margin:0 auto;}
+.brief-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--glow2);margin-bottom:10px;}
+.brief-vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px;}
+.brief-vital{background:var(--bg);border:1px solid var(--border2);padding:10px;text-align:center;}
+.brief-vital strong{display:block;font-family:var(--mono);font-size:20px;color:var(--glow2);}
+.brief-vital span{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.epic-btn{display:block;width:100%;background:transparent;border:2px solid var(--glow);color:var(--glow);font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:3px;padding:16px;cursor:pointer;transition:all .25s;text-transform:uppercase;}
+.epic-btn:hover,.epic-btn:active{background:var(--glow);color:var(--bg);}
+.epic-btn:disabled{opacity:.3;cursor:not-allowed;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ═══ HUD ═══ */
+.hud{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:200;flex-wrap:wrap;}
+.hud-title{font-family:var(--mono);font-size:10px;color:var(--glow);letter-spacing:2px;flex:1;min-width:100px;}
+.hud-resident{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap;}
+.hud-resident span{color:var(--glow4);}
+.stress-display{display:flex;align-items:center;gap:6px;}
+.stress-label{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.stress-track{width:60px;height:8px;background:var(--bg);border:1px solid var(--border2);overflow:hidden;}
+.stress-fill{height:100%;width:20%;background:var(--glow3);transition:width .5s ease,background .5s ease;}
+.hud-phase{font-family:var(--mono);font-size:9px;background:rgba(0,255,170,.1);border:1px solid rgba(0,255,170,.2);color:var(--glow);padding:3px 10px;letter-spacing:1px;}
+
+/* ═══ NEURO MONITOR ═══ */
+.patient-monitor{background:var(--panel2);border-bottom:1px solid var(--border2);padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;}
+.vital-card{background:var(--bg);border:1px solid var(--border2);padding:8px 10px;min-width:70px;flex:1;text-align:center;}
+.vital-label{font-family:var(--mono);font-size:7px;color:var(--muted);letter-spacing:1px;margin-bottom:3px;text-transform:uppercase;}
+.vital-val{font-family:var(--mono);font-size:16px;font-weight:bold;transition:color .5s,text-shadow .5s;}
+.vital-unit{font-family:var(--mono);font-size:7px;color:var(--muted);}
+.vital-val.danger{color:var(--glow2);text-shadow:0 0 12px var(--glow2);animation:pulse 1s infinite;}
+.vital-val.warning{color:var(--glow5);}
+.vital-val.ok{color:var(--glow3);}
+.vital-val.neutral{color:var(--text);}
+.vital-val.special{color:var(--glow6);}
+.stability-bar-wrap{width:100%;display:flex;align-items:center;gap:8px;margin-top:6px;}
+.stab-label{font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap;}
+.stab-track{flex:1;height:8px;background:var(--bg);border:1px solid var(--border2);overflow:hidden;}
+.stab-fill{height:100%;transition:width 1s ease,background .8s ease;background:var(--glow3);}
+.stab-pct{font-family:var(--mono);font-size:10px;white-space:nowrap;transition:color .5s;}
+
+/* EEG line */
+.eeg-line{display:block;width:100%;overflow:hidden;height:28px;margin:6px 0;}
+svg.eeg path{animation:eegAnim 2.5s linear infinite;}
+@keyframes eegAnim{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
+
+/* ═══ TABS ═══ */
+.tab-bar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{flex-shrink:0;padding:12px 16px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:1.5px;cursor:pointer;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.tab-btn.active{color:var(--glow);border-bottom-color:var(--glow);}
+.tab-btn .tab-badge{display:inline-block;background:var(--glow2);color:#fff;font-size:8px;padding:1px 5px;margin-left:4px;border-radius:8px;}
+.tab-panel{display:none;flex:1;overflow-y:auto;padding:16px;}
+.tab-panel.active{display:block;}
+
+/* ═══ CARDS ═══ */
+.card{background:var(--panel);border:1px solid var(--border);margin-bottom:12px;overflow:hidden;}
+.card-header{background:rgba(0,255,170,.06);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:8px;}
+.card-header-label{font-family:var(--mono);font-size:9px;color:var(--glow);letter-spacing:2px;text-transform:uppercase;}
+.card-body{padding:14px;}
+.info-block{margin-bottom:14px;}
+.info-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:4px;}
+.info-val{font-size:15px;color:var(--text);line-height:1.5;}
+.info-val .red{color:var(--glow2);font-weight:bold;}
+.info-val .purple{color:var(--glow6);}
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.data-cell{background:var(--bg);border:1px solid var(--border2);padding:8px 10px;}
+.dc-label{font-family:var(--mono);font-size:8px;color:var(--muted);margin-bottom:2px;}
+.dc-val{font-family:var(--mono);font-size:14px;font-weight:bold;color:var(--glow4);}
+.dc-val.alert{color:var(--glow2);}
+.dc-val.purple{color:var(--glow6);}
+.divider{border:none;border-top:1px solid var(--border2);margin:12px 0;}
+.sec-title{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:2px;color:var(--glow);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-title::before{content:'';display:block;width:16px;height:2px;background:var(--glow);}
+.phase-transition{background:var(--panel);border-left:4px solid var(--glow);padding:14px;margin-bottom:14px;font-family:var(--mono);font-size:11px;color:var(--glow);letter-spacing:1px;}
+
+/* Neuron diagram inline */
+.neuron-diagram{background:rgba(0,255,170,.03);border:1px solid var(--border);padding:14px;margin-bottom:14px;position:relative;overflow:hidden;}
+.neuron-diagram-title{font-family:var(--mono);font-size:9px;color:var(--glow);letter-spacing:2px;margin-bottom:10px;}
+.neuron-svg-wrap{display:flex;justify-content:center;margin-bottom:6px;}
+
+/* ═══ ALERT SYSTEM ═══ */
+.alert-inbox{display:flex;flex-direction:column;gap:10px;}
+.alert-item{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--muted2);padding:12px 14px;cursor:pointer;transition:all .2s;position:relative;opacity:0;transform:translateY(8px);animation:alertAppear .4s ease forwards;}
+@keyframes alertAppear{to{opacity:1;transform:none;}}
+.alert-item.unread{border-left-color:var(--glow2);}
+.alert-item.unread.nurse-blink{animation:alertAppear .4s ease forwards,nurseBlink 2s ease 1s 3;}
+@keyframes nurseBlink{0%,100%{border-left-color:var(--glow2)}50%{border-left-color:var(--glow4)}}
+.alert-item:hover,.alert-item:active{border-color:var(--glow);}
+.alert-item.resolved{border-left-color:var(--glow3);opacity:.6;}
+.alert-type{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.alert-type.critical{color:var(--glow2);}
+.alert-type.lab{color:var(--glow);}
+.alert-type.nurse{color:var(--glow4);}
+.alert-type.neuro{color:var(--glow6);}
+.alert-title{font-family:var(--display);font-weight:700;font-size:14px;color:#fff;}
+.alert-preview{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.alert-badge{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:8px;padding:2px 8px;font-weight:bold;letter-spacing:1px;}
+.badge-new{background:var(--glow2);color:#fff;}
+.badge-ok{background:var(--glow3);color:var(--bg);}
+.all-done-msg{font-family:var(--mono);font-size:11px;color:var(--glow3);text-align:center;padding:20px;display:none;}
+
+/* ═══ EMERGENT POPUP ═══ */
+.alert-popup{position:fixed;top:80px;right:0;z-index:400;max-width:300px;width:90%;background:var(--bg2);border:2px solid var(--glow2);border-right:none;padding:14px 16px;pointer-events:all;transform:translateX(110%);transition:transform .4s cubic-bezier(.32,.72,0,1);}
+.alert-popup.show{transform:translateX(0);}
+.alert-popup.nurse{border-color:var(--glow4);}
+.alert-popup.lab{border-color:var(--glow);}
+.alert-popup.neuro{border-color:var(--glow6);}
+.alert-popup-type{font-family:var(--mono);font-size:8px;letter-spacing:2px;margin-bottom:4px;color:var(--glow2);}
+.alert-popup.nurse .alert-popup-type{color:var(--glow4);}
+.alert-popup.lab .alert-popup-type{color:var(--glow);}
+.alert-popup.neuro .alert-popup-type{color:var(--glow6);}
+.alert-popup-title{font-family:var(--display);font-weight:700;font-size:13px;color:#fff;line-height:1.2;margin-bottom:2px;}
+.alert-popup-sub{font-size:11px;color:var(--muted);line-height:1.4;}
+.alert-popup-go{margin-top:8px;font-family:var(--mono);font-size:10px;color:var(--glow);letter-spacing:1px;cursor:pointer;background:none;border:1px solid rgba(0,255,170,.3);padding:4px 10px;display:inline-block;}
+@keyframes popupBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,75,110,0)}50%{box-shadow:0 0 18px 4px rgba(255,75,110,.35)}}
+.alert-popup.show.critical{animation:popupBlink 1.5s ease 2;}
+
+/* ═══ MODAL ═══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--bg2);border:1px solid var(--border);border-bottom:none;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;border-radius:12px 12px 0 0;animation:sheetUp .35s cubic-bezier(.32,.72,0,1);}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0;}
+.modal-inner{padding:16px 20px 32px;}
+.modal-type{font-family:var(--mono);font-size:9px;letter-spacing:3px;padding:4px 10px;display:inline-block;margin-bottom:12px;}
+.mtype-critical{background:rgba(255,75,110,.15);color:var(--glow2);border:1px solid rgba(255,75,110,.3);}
+.mtype-nurse{background:rgba(255,204,0,.1);color:var(--glow4);border:1px solid rgba(255,204,0,.25);}
+.mtype-lab{background:rgba(0,255,170,.1);color:var(--glow);border:1px solid rgba(0,255,170,.25);}
+.mtype-neuro{background:rgba(204,136,255,.1);color:var(--glow6);border:1px solid rgba(204,136,255,.25);}
+.mtype-instakill{background:rgba(255,0,0,.25);color:#ff4040;border:2px solid #ff4040;animation:pulse .7s infinite;}
+.modal-title{font-family:var(--display);font-size:20px;font-weight:900;color:#fff;margin-bottom:8px;line-height:1.2;}
+.modal-narrative{font-size:14px;color:#8ad4b0;line-height:1.7;margin-bottom:16px;padding:12px;background:rgba(0,255,170,.03);border-left:3px solid var(--border);}
+.modal-narrative strong{color:var(--glow);}
+.modal-narrative .red{color:var(--glow2);}
+.modal-narrative .gold{color:var(--glow4);}
+.modal-narrative .purple{color:var(--glow6);}
+.modal-timer{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--glow4);margin-bottom:12px;}
+.modal-timer-val{font-size:20px;font-weight:bold;transition:color .3s;}
+.modal-timer-val.low{color:var(--glow2)!important;animation:pulse 1s infinite;}
+.data-highlight{background:var(--bg);border:1px solid var(--border);padding:12px;margin-bottom:14px;font-family:var(--mono);font-size:13px;}
+.dh-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border2);}
+.dh-row:last-child{border-bottom:none;}
+.dh-key{color:var(--muted);font-size:10px;}
+.dh-val{color:var(--glow4);font-weight:bold;}
+.dh-val.red{color:var(--glow2);}
+.dh-val.purple{color:var(--glow6);}
+.question-prompt{font-family:var(--display);font-weight:700;font-size:15px;color:#fff;margin-bottom:14px;line-height:1.4;}
+.options-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.opt-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);font-family:var(--body);font-size:14px;padding:14px 16px;cursor:pointer;text-align:left;transition:all .2s;border-radius:4px;line-height:1.4;display:flex;gap:10px;align-items:flex-start;}
+.opt-btn:hover,.opt-btn:active{border-color:var(--glow);background:rgba(0,255,170,.06);}
+.opt-btn .opt-letter{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:18px;margin-top:2px;}
+.opt-btn.correct{border-color:var(--glow3);background:rgba(57,255,20,.08);color:#fff;}
+.opt-btn.incorrect{border-color:var(--glow2);background:rgba(255,75,110,.08);}
+.opt-btn:disabled{cursor:default;}
+.feedback-box{padding:14px;margin-bottom:14px;border-left:4px solid transparent;display:none;}
+.feedback-box.show{display:block;}
+.feedback-box.correct{border-color:var(--glow3);background:rgba(57,255,20,.07);}
+.feedback-box.incorrect{border-color:var(--glow2);background:rgba(255,75,110,.07);}
+.feedback-title{font-family:var(--display);font-weight:700;font-size:14px;margin-bottom:6px;}
+.feedback-box.correct .feedback-title{color:var(--glow3);}
+.feedback-box.incorrect .feedback-title{color:var(--glow2);}
+.feedback-text{font-size:13px;color:#8ad4b0;line-height:1.6;}
+.feedback-text strong{color:var(--text);}
+.text-area-q{background:rgba(0,255,170,.04);border:1px solid var(--border);color:var(--text);font-family:var(--body);font-size:14px;padding:12px;width:100%;min-height:100px;resize:vertical;outline:none;margin-bottom:10px;line-height:1.5;}
+.text-area-q:focus{border-color:var(--glow);}
+.btn-submit{background:transparent;border:2px solid var(--glow);color:var(--glow);font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:2px;padding:12px 24px;cursor:pointer;text-transform:uppercase;transition:all .25s;width:100%;}
+.btn-submit:hover,.btn-submit:active{background:var(--glow);color:var(--bg);}
+.btn-close-modal{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:2px;padding:10px;cursor:pointer;width:100%;text-transform:uppercase;margin-top:8px;transition:all .2s;}
+.btn-close-modal:hover{border-color:var(--muted);color:var(--text);}
+
+/* ═══ INVESTIGATION ═══ */
+.invest-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.invest-btn{background:var(--panel);border:1px solid var(--border);padding:16px 10px;cursor:pointer;text-align:center;transition:all .25s;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:90px;justify-content:center;}
+.invest-btn:hover,.invest-btn:active{border-color:var(--glow3);}
+.invest-btn.unlocked{border-color:var(--glow3);background:rgba(57,255,20,.05);}
+.invest-btn.locked-inv{opacity:.5;cursor:not-allowed;}
+.invest-icon{font-size:22px;}
+.invest-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.invest-btn.unlocked .invest-label{color:var(--glow3);}
+.invest-status{font-size:9px;color:var(--muted2);}
+.invest-btn.unlocked .invest-status{color:var(--glow3);}
+
+/* ═══ HELPS ═══ */
+.help-card{background:var(--panel);border:1px solid var(--border);padding:14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:12px;}
+.help-icon{font-size:24px;flex-shrink:0;}
+.help-name{font-family:var(--display);font-weight:700;font-size:14px;color:var(--glow4);}
+.help-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.help-uses{font-family:var(--mono);font-size:10px;color:var(--glow2);margin-top:4px;}
+.btn-use-help{background:transparent;border:1px solid var(--glow4);color:var(--glow4);font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:6px 14px;cursor:pointer;margin-top:8px;transition:all .2s;text-transform:uppercase;}
+.btn-use-help:hover{background:rgba(255,204,0,.1);}
+.btn-use-help:disabled{opacity:.3;cursor:not-allowed;}
+
+/* ═══ INFORME ═══ */
+#s-informe{padding:0;background:var(--bg);}
+.informe-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:20px 20px 16px;}
+.inf-badge{font-family:var(--mono);font-size:9px;letter-spacing:3px;color:var(--muted);margin-bottom:6px;}
+.inf-title{font-family:var(--display);font-size:22px;font-weight:900;color:#fff;}
+.inf-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+.informe-body{padding:16px;}
+.inf-section{background:var(--panel);border:1px solid var(--border);margin-bottom:14px;overflow:hidden;}
+.inf-section-head{background:rgba(0,255,170,.07);border-bottom:1px solid var(--border);padding:10px 14px;}
+.inf-sec-num{font-family:var(--mono);font-size:9px;color:var(--glow);letter-spacing:2px;}
+.inf-sec-title{font-family:var(--display);font-weight:700;font-size:15px;color:#fff;margin-top:2px;}
+.inf-sec-body{padding:14px;}
+.inf-question{font-size:13px;color:#8ad4b0;line-height:1.6;margin-bottom:8px;}
+.inf-question strong{color:var(--text);}
+.inf-textarea{background:rgba(0,255,170,.03);border:1px solid var(--border);color:var(--text);font-family:var(--body);font-size:14px;padding:12px;width:100%;min-height:90px;resize:vertical;outline:none;margin-bottom:4px;line-height:1.5;border-radius:0;}
+.inf-textarea:focus{border-color:var(--glow);}
+.inf-hint{font-family:var(--mono);font-size:9px;color:var(--muted2);letter-spacing:1px;margin-bottom:12px;}
+.btn-submit-informe{display:block;width:100%;background:transparent;border:2px solid var(--glow3);color:var(--glow3);font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:3px;padding:18px;cursor:pointer;text-transform:uppercase;transition:all .3s;margin-top:20px;}
+.btn-submit-informe:hover{background:var(--glow3);color:var(--bg);}
+.informe-btn-fixed{display:none;position:fixed;bottom:0;left:0;right:0;padding:12px 16px;background:linear-gradient(transparent,var(--bg) 50%);z-index:150;}
+
+/* ═══ FINAL ═══ */
+#s-final{align-items:center;justify-content:center;text-align:center;padding:32px 20px;background:radial-gradient(ellipse at 50% 40%,rgba(57,255,20,.1),transparent 60%),var(--bg);}
+.final-icon{font-size:72px;margin-bottom:20px;animation:bounceIn .8s cubic-bezier(.36,.07,.19,.97);}
+@keyframes bounceIn{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.final-title{font-family:var(--display);font-size:32px;font-weight:900;color:var(--glow3);text-shadow:0 0 30px var(--glow3);margin-bottom:4px;}
+.final-sub{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:3px;margin-bottom:28px;}
+.final-message{background:var(--panel);border:1px solid var(--glow3);padding:20px;text-align:left;margin-bottom:28px;box-shadow:0 0 30px rgba(57,255,20,.1);}
+.final-message::before{content:'> MENSAJE DEL DR. VEGA — Hospital Lumina · Ala Neurológica';display:block;font-family:var(--mono);font-size:9px;color:var(--glow3);letter-spacing:2px;margin-bottom:12px;}
+.final-message p{font-family:var(--mono);font-size:12px;color:#c8f5d0;line-height:1.8;}
+.final-stats{display:flex;justify-content:center;gap:28px;margin-bottom:28px;flex-wrap:wrap;}
+.fstat{text-align:center;}
+.fstat-val{font-family:var(--mono);font-size:28px;font-weight:bold;color:var(--glow);display:block;}
+.fstat-label{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:2px;}
+.btn-restart{display:block;max-width:320px;margin:0 auto;background:transparent;border:2px solid var(--glow);color:var(--glow);font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:3px;padding:16px;cursor:pointer;text-transform:uppercase;transition:all .25s;}
+.btn-restart:hover{background:var(--glow);color:var(--bg);}
+
+/* ═══ DEATH ═══ */
+#s-death{align-items:center;justify-content:center;text-align:center;padding:32px 20px;position:relative;background:radial-gradient(ellipse at 50% 40%,rgba(255,75,110,.18),transparent 60%),var(--bg);}
+.death-bg-flash{position:absolute;inset:0;background:rgba(255,0,0,.15);animation:deathFlash 2s ease-out both;pointer-events:none;}
+@keyframes deathFlash{0%{opacity:1}60%{opacity:.4}100%{opacity:0}}
+.death-icon{font-size:80px;margin-bottom:16px;animation:deathAppear 1s ease .3s both;}
+@keyframes deathAppear{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+.death-title{font-family:var(--display);font-size:clamp(28px,8vw,52px);font-weight:900;color:var(--glow2);text-shadow:0 0 40px var(--glow2);margin-bottom:6px;animation:deathAppear 1s ease .6s both;}
+.death-sub{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:3px;margin-bottom:28px;animation:deathAppear 1s ease .9s both;}
+.death-cause{background:var(--panel);border:2px solid var(--glow2);padding:18px;margin-bottom:24px;box-shadow:0 0 40px rgba(255,75,110,.25);animation:deathAppear 1s ease 1.1s both;}
+.death-cause-label{font-family:var(--mono);font-size:9px;color:var(--glow2);letter-spacing:2px;margin-bottom:8px;}
+.death-cause-text{font-size:14px;color:#f0a0a0;line-height:1.7;}
+.death-stats{display:flex;justify-content:center;gap:28px;margin-bottom:24px;animation:deathAppear 1s ease 1.2s both;}
+.death-stat{text-align:center;}
+.death-stat-val{font-family:var(--mono);font-size:32px;color:var(--glow2);font-weight:bold;display:block;}
+.death-stat-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;}
+.btn-death-restart{display:block;max-width:320px;margin:0 auto;background:var(--glow2);border:2px solid var(--glow2);color:var(--bg);font-family:var(--display);font-size:15px;font-weight:900;letter-spacing:3px;padding:18px;cursor:pointer;text-transform:uppercase;transition:all .25s;animation:deathAppear 1s ease 1.5s both;}
+.btn-death-restart:hover{background:transparent;color:var(--glow2);}
+
+/* ═══ SURPRISE ═══ */
+.surprise-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.9);align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.surprise-overlay.show{display:flex;}
+.surprise-banner{background:var(--bg2);border:2px solid var(--glow5);padding:20px 24px;max-width:400px;width:90%;text-align:center;box-shadow:0 0 60px rgba(255,136,0,.4);animation:sheetUp .3s ease;}
+.surprise-icon{font-size:40px;margin-bottom:10px;}
+.surprise-title{font-family:var(--display);font-size:18px;font-weight:900;color:var(--glow5);margin-bottom:6px;}
+.surprise-text{font-size:13px;color:#8ad4b0;line-height:1.6;margin-bottom:14px;}
+.btn-surprise-ok{background:var(--glow5);color:var(--bg);border:none;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:2px;padding:12px 28px;cursor:pointer;text-transform:uppercase;width:100%;}
+
+/* ═══ WRONG FLASH ═══ */
+.wrong-flash{position:fixed;inset:0;background:rgba(255,0,0,.35);z-index:700;pointer-events:none;animation:wrongFlash .7s ease;display:none;}
+@keyframes wrongFlash{0%{opacity:1}100%{opacity:0}}
+
+/* ═══ TOAST ═══ */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg2);border:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--text);padding:10px 18px;z-index:800;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center;}
+.toast.visible{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ═══ MISC ═══ */
+.tag{display:inline-block;font-family:var(--mono);font-size:9px;padding:2px 8px;letter-spacing:1px;margin:2px;}
+.tag-red{background:rgba(255,75,110,.15);color:var(--glow2);border:1px solid rgba(255,75,110,.3);}
+.tag-green{background:rgba(0,255,170,.1);color:var(--glow);border:1px solid rgba(0,255,170,.25);}
+.tag-purple{background:rgba(204,136,255,.1);color:var(--glow6);border:1px solid rgba(204,136,255,.25);}
+.tag-gold{background:rgba(255,204,0,.1);color:var(--glow4);border:1px solid rgba(255,204,0,.25);}
+@media(min-width:480px){.invest-grid{grid-template-columns:repeat(3,1fr)}.data-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ─── PORTADA ─── -->
+<div id="s-cover" class="screen active">
+  <div class="grid-bg"></div>
+  <!-- Floating neuron decorations -->
+  <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden">
+    <div class="neuron-dot" style="top:15%;left:10%;animation-delay:.2s"></div>
+    <div class="neuron-dot" style="top:30%;left:85%;animation-delay:.8s"></div>
+    <div class="neuron-dot" style="top:70%;left:20%;animation-delay:1.2s"></div>
+    <div class="neuron-dot" style="top:80%;left:75%;animation-delay:.5s"></div>
+    <div class="neuron-dot" style="top:50%;left:5%;animation-delay:1.7s"></div>
+    <div class="synapse-line" style="top:25%;left:12%;width:80px;transform:rotate(30deg)"></div>
+    <div class="synapse-line" style="top:65%;left:70%;width:60px;transform:rotate(-20deg);animation-delay:1s"></div>
+    <div class="synapse-line" style="top:45%;left:40%;width:100px;animation-delay:1.5s"></div>
+  </div>
+  <div class="entry-wrap">
+    <div class="entry-badge">🧠 HOSPITAL LUMINA · ALA NEUROLÓGICA</div>
+    <div class="entry-title">Caso <span class="accent">Mateo</span></div>
+    <div class="entry-sub">Mateo R., 16 años. Ingresó inconsciente tras consumir una planta silvestre desconocida en una excursión escolar. Sus amigos reportan espasmos, confusión y respiración irregular.<br><br><strong style="color:var(--glow2)">⚠ ADVERTENCIA:</strong> Cada error clínico tiene consecuencias. Algunas preguntas son de alta criticidad — equivocarse puede ser fatal para Mateo.</div>
+    <!-- Brain illustration -->
+    <div class="hero-brain">
+      <div class="sky-glow" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(0,255,170,.2),transparent 50%)"></div>
+      <div class="brain-core">
+        <div class="brain-fold f1"></div>
+        <div class="brain-fold f2"></div>
+        <div class="brain-fold f3"></div>
+      </div>
+      <div class="cerebellum"></div>
+      <div class="brain-stem"></div>
+      <div class="neuron-dot" style="position:absolute;top:20%;left:25%;animation-delay:.3s"></div>
+      <div class="neuron-dot" style="position:absolute;top:40%;left:70%;animation-delay:.9s"></div>
+      <div class="neuron-dot" style="position:absolute;top:60%;left:55%;animation-delay:1.4s"></div>
+      <div class="synapse-line" style="position:absolute;top:28%;left:28%;width:50px;transform:rotate(20deg)"></div>
+      <div class="synapse-line" style="position:absolute;top:48%;left:42%;width:40px;transform:rotate(-15deg);animation-delay:.8s"></div>
+    </div>
+    <button class="epic-btn" onclick="beginSequence()">▶ INICIAR GUARDIA NEUROLÓGICA</button>
+  </div>
+</div>
+
+<!-- ─── CARGA ─── -->
+<div id="s-loading" class="screen">
+  <div class="grid-bg"></div>
+  <div class="entry-wrap">
+    <div class="loading-shell">
+      <div class="loading-label">SINCRONIZANDO SISTEMAS NEUROLÓGICOS</div>
+      <div class="entry-title" style="font-size:32px;margin-bottom:4px">Ala <span class="accent">Neuro</span></div>
+      <div class="entry-sub" id="loading-status">Inicializando monitoreo neurológico.</div>
+      <div class="loading-bar-wrap"><div class="loading-bar" id="loading-bar"></div></div>
+      <div class="loading-steps" id="loading-steps">
+        <div class="loading-step">[ ] VALIDANDO CREDENCIAL DEL RESIDENTE</div>
+        <div class="loading-step">[ ] CARGANDO MONITOREO EEG — BOX 4</div>
+        <div class="loading-step">[ ] ENLAZANDO FRECUENCIA RESPIRATORIA</div>
+        <div class="loading-step">[ ] ANALIZANDO MUESTRA DE TOXINA</div>
+        <div class="loading-step">[ ] CASO CRÍTICO DESPLEGADO — PRIORIDAD MÁXIMA</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CHECK-IN ─── -->
+<div id="s-checkin" class="screen">
+  <div class="grid-bg"></div>
+  <div class="entry-wrap">
+    <div class="checkin-shell">
+      <div class="checkin-label">CONTROL DE ACCESO · ÁREA NEUROLÓGICA</div>
+      <div class="entry-title" style="font-size:30px;margin-bottom:6px">Control de <span class="accent">Ingreso</span></div>
+      <div class="entry-sub">Valida tu identidad en el terminal del Ala Neurológica.</div>
+      <div class="scanner-box"><div class="scanner-line"></div><div class="frontis-mini"></div></div>
+      <input type="text" class="resident-input" id="residentNameEntry" placeholder="INGRESA TU NOMBRE" maxlength="24" autocomplete="off">
+      <button class="epic-btn" id="btnCheckin" disabled onclick="goToBriefing()">VALIDAR INGRESO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── BRIEF ─── -->
+<div id="s-intro" class="screen">
+  <div class="grid-bg"></div>
+  <div class="entry-wrap">
+    <div class="brief-shell">
+      <div class="brief-label">🚨 ALERTA CRÍTICA · NEUROLOGÍA BOX 4</div>
+      <div class="entry-title" style="font-size:42px;margin-bottom:4px">Mateo <span class="accent">R.</span></div>
+      <div class="entry-sub">Adolescente de 16 años. Intoxicación por planta silvestre desconocida. Ingresó inconsciente, con espasmos musculares y frecuencia respiratoria reducida.</div>
+      <div class="brief-vitals">
+        <div class="brief-vital"><strong>8</strong><span>resp/min · F.R.</span></div>
+        <div class="brief-vital"><strong>72%</strong><span>Nivel toxina</span></div>
+        <div class="brief-vital"><strong>16</strong><span>años · EDAD</span></div>
+      </div>
+      <div class="loading-shell" style="padding:14px;margin-bottom:16px">
+        <div class="loading-label">⚠ REGLAS DE LA GUARDIA</div>
+        <div style="font-size:13px;color:#8ad4b0;line-height:1.8">
+          Cada decisión clínica afecta la estabilidad neurológica de Mateo. Los errores tienen consecuencias reales. Algunas preguntas son de alta criticidad — equivocarse en ellas puede ser <strong style="color:var(--glow2)">inmediatamente fatal</strong>.<br><br>
+          📝 El <strong style="color:var(--glow)">Informe de Alta</strong> se habilita solo cuando hayas respondido correctamente todas las preguntas.<br><br>
+          💾 Tu progreso se guarda automáticamente.
+        </div>
+      </div>
+      <button class="epic-btn" onclick="launchCase()">▶ DESPLEGAR CASO EN NEUROLOGÍA</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── JUEGO ─── -->
+<div id="s-game" class="screen">
+  <div class="hud">
+    <div class="hud-title">🧠 H. LUMINA · NEUROLOGÍA</div>
+    <div class="hud-resident">DR/A. <span id="hud-name">—</span></div>
+    <div class="stress-display">
+      <span class="stress-label">ESTADO:</span>
+      <div class="stress-track"><div class="stress-fill" id="stress-fill" style="width:20%;background:var(--glow3)"></div></div>
+    </div>
+    <div class="hud-phase" id="hud-phase">FASE 1</div>
+  </div>
+  <div class="patient-monitor">
+    <div class="vital-card">
+      <div class="vital-label">F. RESPIRATORIA</div>
+      <div class="vital-val danger" id="v-fr">8</div>
+      <div class="vital-unit">resp/min</div>
+    </div>
+    <div class="vital-card">
+      <div class="vital-label">NIV. TOXINA</div>
+      <div class="vital-val danger" id="v-toxina">72%</div>
+      <div class="vital-unit">% plasma</div>
+    </div>
+    <div class="vital-card">
+      <div class="vital-label">CONCIENCIA</div>
+      <div class="vital-val warning" id="v-conciencia">3/10</div>
+      <div class="vital-unit">escala</div>
+    </div>
+    <div class="vital-card">
+      <div class="vital-label">ACT. SIN.</div>
+      <div class="vital-val danger" id="v-sinapsis">↑↑↑</div>
+      <div class="vital-unit">estado</div>
+    </div>
+    <div class="stability-bar-wrap">
+      <div class="stab-label">ESTABILIDAD NEUROLÓGICA</div>
+      <div class="stab-track"><div class="stab-fill" id="stab-fill" style="width:25%;background:#ff4b6e"></div></div>
+      <div class="stab-pct" id="stab-pct" style="color:#ff4b6e">25%</div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('expediente',this)">📋 Expediente</button>
+    <button class="tab-btn" onclick="switchTab('alertas',this)">🚨 Alertas <span class="tab-badge" id="alert-badge" style="display:none">0</span></button>
+    <button class="tab-btn" onclick="switchTab('investigar',this)">🔍 Investigar</button>
+    <button class="tab-btn" onclick="switchTab('ayudas',this)">💡 Ayudas</button>
+  </div>
+  <div class="game-body">
+    <!-- EXPEDIENTE -->
+    <div class="tab-panel active" id="tab-expediente">
+      <div class="card">
+        <div class="card-header"><div class="card-header-label">📋 Ficha de Admisión — Mateo R.</div></div>
+        <div class="card-body">
+          <div class="data-grid">
+            <div class="data-cell"><div class="dc-label">PACIENTE</div><div class="dc-val" style="color:var(--text)">Mateo R.</div></div>
+            <div class="data-cell"><div class="dc-label">EDAD</div><div class="dc-val">16 años</div></div>
+            <div class="data-cell"><div class="dc-label">F.R. INGRESO</div><div class="dc-val alert">8 resp/min</div></div>
+            <div class="data-cell"><div class="dc-label">CONCIENCIA</div><div class="dc-val alert">Glasgow 8/15</div></div>
+          </div>
+          <hr class="divider">
+          <div class="info-block">
+            <div class="info-label">MOTIVO DE CONSULTA</div>
+            <div class="info-val">Adolescente de 16 años traído por compañeros desde excursión escolar. Ingirió bayas de una planta silvestre desconocida <span class="red">"por curiosidad"</span>. Presentó espasmos musculares progresivos, confusión, ataxia (dificultad para caminar) y pérdida parcial de conciencia.</div>
+          </div>
+          <div class="info-block">
+            <div class="info-label">ESTADO AL INGRESO</div>
+            <div class="info-val">Semiconsciente, responde a estímulos dolorosos. <span class="red">Frecuencia respiratoria 8/min (normal: 12-20).</span> Espasmos musculares intermitentes en extremidades. No puede mantenerse en pie. Mirada perdida.</div>
+          </div>
+          <div class="info-block">
+            <div class="info-label">ANTECEDENTES</div>
+            <div class="info-val">Sin enfermedades crónicas conocidas. Sin alergias documentadas. <span class="purple">Planta no identificada — muestra enviada a toxicología.</span></div>
+          </div>
+          <hr class="divider">
+          <!-- EEG decorativo -->
+          <svg class="eeg-line" viewBox="0 0 360 28" fill="none">
+            <path d="M0,14 L20,14 L28,14 L32,2 L36,24 L40,8 L44,14 L52,14 L56,10 L60,14 L80,14 L100,14 L104,2 L108,24 L112,8 L116,14 L124,14 L128,14 L140,14 L144,2 L148,24 L152,8 L156,14 L164,14 L180,14 L184,2 L188,24 L192,8 L196,14 L210,14 L220,6 L224,20 L228,10 L232,14 L260,14 L264,2 L268,24 L272,8 L276,14 L290,14 L300,14 L304,2 L308,24 L312,8 L316,14 L340,14 L360,14"
+              stroke="#00ffaa" stroke-width="1.2" stroke-dasharray="900" stroke-dashoffset="900" style="animation:eegAnim 2.5s linear infinite"/>
+          </svg>
+          <div class="phase-transition" id="phase-notice">🟡 <strong>FASE 1 — EVALUACIÓN INICIAL:</strong> Revisa el expediente y responde las alertas de enfermería. Investiga el contexto del caso. Cada decisión importa.</div>
+          <div class="info-block" id="tox-section" style="display:none">
+            <div class="info-label">ANÁLISIS TOXICOLÓGICO PARCIAL</div>
+            <div class="data-grid" id="tox-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ALERTAS -->
+    <div class="tab-panel" id="tab-alertas">
+      <div class="alert-inbox" id="alert-inbox"></div>
+      <div class="all-done-msg" id="all-done-msg">✅ Todas las alertas han sido respondidas correctamente</div>
+      <div style="height:80px"></div>
+    </div>
+    <!-- INVESTIGAR -->
+    <div class="tab-panel" id="tab-investigar">
+      <div class="sec-title">Exploración del caso</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">Puedes interrogar a los compañeros de Mateo o acceder a información adicional. Cada área revela datos clave sobre la toxina y sus efectos.</p>
+      <div class="invest-grid" id="invest-grid"></div>
+      <div style="height:20px"></div>
+    </div>
+    <!-- AYUDAS -->
+    <div class="tab-panel" id="tab-ayudas">
+      <div class="sec-title">Recursos disponibles</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6">Tienes 3 ayudas para toda la guardia. Úsalas con criterio.</p>
+      <div class="help-section" id="help-section"></div>
+    </div>
+  </div>
+  <div class="informe-btn-fixed" id="informe-btn-wrap">
+    <button class="btn-submit-informe" onclick="goToInforme()">📝 REDACTAR INFORME DE ALTA</button>
+  </div>
+</div>
+
+<!-- ─── INFORME ─── -->
+<div id="s-informe" class="screen">
+  <div class="informe-header">
+    <div class="inf-badge">🧠 HOSPITAL LUMINA · ALA NEUROLÓGICA · DOCUMENTO CLÍNICO</div>
+    <div class="inf-title">Informe de Alta — Intoxicación Neurotóxica</div>
+    <div class="inf-sub">Paciente: Mateo R. · 16 años · Dr/a. <span id="inf-resident">—</span></div>
+  </div>
+  <div class="informe-body">
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 01</div><div class="inf-sec-title">¿Qué le pasó a Mateo? — Diagnóstico</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">Describe con tus palabras qué le ocurrió a Mateo. <strong>¿Qué sistema se vio afectado y por qué es urgente?</strong></p>
+        <textarea class="inf-textarea" id="inf-1" placeholder="Ej: Mateo sufrió una intoxicación neurotóxica por una planta silvestre. La toxina afectó su sistema nervioso central..."></textarea>
+        <div class="inf-hint">// INCLUYE: sistema afectado · qué estructura está en mayor riesgo · por qué es urgente</div>
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 02</div><div class="inf-sec-title">La Neurona y el Impulso Nervioso</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">Explica <strong>cómo viaja un impulso nervioso</strong> desde que la toxina estimula una neurona hasta que llega al músculo. Menciona las partes de la neurona y la función de la vaina de mielina.</p>
+        <textarea class="inf-textarea" id="inf-2" style="min-height:130px" placeholder="El impulso nervioso comienza en las dendritas que reciben la señal... luego pasa al soma... el axón lo lleva lejos... la vaina de mielina..."></textarea>
+        <div class="inf-hint">// NOMBRA: dendritas · soma · axón · vaina de mielina · función de cada una</div>
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 03</div><div class="inf-sec-title">La Sinapsis y el "Atasco" de la Toxina</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">Explica <strong>qué es la sinapsis</strong> y cómo la toxina de la planta generó los espasmos musculares de Mateo. Menciona el espacio sináptico, los neurotransmisores y los receptores.</p>
+        <textarea class="inf-textarea" id="inf-3" style="min-height:130px" placeholder="La sinapsis es el espacio entre dos neuronas... los neurotransmisores viajan por ese espacio... normalmente son eliminados... la toxina bloqueó esa eliminación..."></textarea>
+        <div class="inf-hint">// CONECTA: espacio sináptico → neurotransmisores → receptores → bucle infinito → espasmos</div>
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 04</div><div class="inf-sec-title">Las Tres Estructuras del SNC en Riesgo</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">¿Qué estructura del SNC explica cada uno de estos síntomas de Mateo? <strong>Asocia cada síntoma con cerebro, cerebelo o tronco encefálico y explica por qué.</strong></p>
+        <textarea class="inf-textarea" id="inf-4" style="min-height:130px" placeholder="Ataxia y no poder mantenerse en pie → cerebelo, porque...&#10;Confusión y desorientación → cerebro, porque...&#10;Respiración lenta → tronco encefálico, porque..."></textarea>
+        <div class="inf-hint">// CONECTA: ataxia → cerebelo · confusión → cerebro · respiración lenta → tronco encefálico</div>
+      </div>
+    </div>
+    <div class="inf-section">
+      <div class="inf-section-head"><div class="inf-sec-num">SECCIÓN 05</div><div class="inf-sec-title">Reflexión: ¿Qué aprendiste tú sobre tu propio sistema nervioso?</div></div>
+      <div class="inf-sec-body">
+        <p class="inf-question">A partir del caso de Mateo, <strong>explica cómo tu propio sistema nervioso está funcionando ahora mismo</strong> mientras lees esto. ¿Qué estructuras están activas? ¿Qué está pasando en tus sinapsis?</p>
+        <textarea class="inf-textarea" id="inf-5" style="min-height:110px" placeholder="Mientras leo este texto, mis neuronas visuales reciben la información... el cerebro la procesa... mis dendritas..."></textarea>
+        <div class="inf-hint">// Conecta el caso con tu propio sistema nervioso — sé creativo/a y preciso/a</div>
+      </div>
+    </div>
+    <button class="btn-submit-informe" onclick="submitInforme()">✅ ENTREGAR INFORME Y DAR DE ALTA A MATEO</button>
+    <div style="height:40px"></div>
+  </div>
+</div>
+
+<!-- ─── FINAL ─── -->
+<div id="s-final" class="screen">
+  <div class="final-icon">🧠</div>
+  <div class="final-title">MATEO ESTABILIZADO</div>
+  <div class="final-sub">HOSPITAL LUMINA · ALA NEUROLÓGICA · CASO CERRADO</div>
+  <div class="final-message"><p>Lo lograste. Mateo está consciente y sus espasmos cedieron. Lo más importante no es que entendiste la toxina — es que ahora entiendes cómo se comunica cada neurona de tu propio cuerpo. La sinapsis que acaba de ocurrir en tu cerebro al leer esto es la misma que casi mató a Mateo. Cuídalas. — Dr. Arturo Vega, Jefe de Neurología.</p></div>
+  <div class="final-stats">
+    <div class="fstat"><span class="fstat-val" id="fs-stability">—</span><span class="fstat-label">ESTABILIDAD FINAL</span></div>
+    <div class="fstat"><span class="fstat-val" id="fs-alerts">—</span><span class="fstat-label">ALERTAS RESUELTAS</span></div>
+    <div class="fstat"><span class="fstat-val" id="fs-errors">—</span><span class="fstat-label">ERRORES COMETIDOS</span></div>
+  </div>
+  <button class="btn-restart" onclick="restartGame()">↺ NUEVA GUARDIA</button>
+</div>
+
+<!-- ─── MUERTE ─── -->
+<div id="s-death" class="screen">
+  <div class="death-bg-flash"></div>
+  <div style="position:relative;z-index:2;max-width:480px;width:100%">
+    <div class="death-icon">💀</div>
+    <div class="death-title">MATEO NO SOBREVIVIÓ</div>
+    <div class="death-sub">HOSPITAL LUMINA · CASO FALLIDO · CÓDIGO NEGRO</div>
+    <div class="death-cause">
+      <div class="death-cause-label">📋 CAUSA DE DECESO</div>
+      <div class="death-cause-text" id="death-cause-text">Las decisiones clínicas incorrectas permitieron que la toxina siguiera actuando sin control. El tronco encefálico dejó de regular la respiración. Mateo entró en paro respiratorio.</div>
+    </div>
+    <div class="death-stats">
+      <div class="death-stat"><span class="death-stat-val" id="death-alerts">—</span><span class="death-stat-label">ALERTAS RESUELTAS</span></div>
+      <div class="death-stat"><span class="death-stat-val" id="death-errors">—</span><span class="death-stat-label">ERRORES COMETIDOS</span></div>
+    </div>
+    <button class="btn-death-restart" onclick="restartGame()">↺ REINICIAR GUARDIA</button>
+    <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:16px;letter-spacing:1px">El sistema nervioso no da segundas oportunidades. Vuelve a intentarlo.</p>
+  </div>
+</div>
+
+<!-- ─── OVERLAYS ─── -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-sheet"><div class="modal-handle"></div><div class="modal-inner" id="modal-inner"></div></div>
+</div>
+<div class="surprise-overlay" id="surprise-overlay">
+  <div class="surprise-banner">
+    <div class="surprise-icon" id="surp-icon">⚠️</div>
+    <div class="surprise-title" id="surp-title">EVENTO INESPERADO</div>
+    <div class="surprise-text" id="surp-text">—</div>
+    <button class="btn-surprise-ok" onclick="closeSurprise()">ENTENDIDO — ACTUAR</button>
+  </div>
+</div>
+<div class="alert-popup" id="alert-popup">
+  <div class="alert-popup-type" id="popup-type">NEUROLOGÍA</div>
+  <div class="alert-popup-title" id="popup-title">—</div>
+  <div class="alert-popup-sub" id="popup-sub">—</div>
+  <button class="alert-popup-go" onclick="goToAlerts()">VER ALERTAS →</button>
+</div>
+<div class="wrong-flash" id="wrong-flash"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+//  STATE + AUTOSAVE
+// ════════════════════════════════════════
+const SAVE_KEY='lumina_neuro_v1';
+const S={
+  name:'',stability:25,fr:8,toxina:72,conciencia:3,sinapsis:'↑↑↑',
+  phase:1,alertsResolved:0,totalCorrect:0,errors:0,
+  investUnlocked:[],helpUses:{adjunto:1,pista:2,examen:1},
+  surpriseFired:{},phasesUnlocked:{1:false,2:false,3:false,4:false},
+  canGoInforme:false,startTime:null,optionOrder:{},resolvedIds:[],stressLevel:0,
+};
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({...S,ts:Date.now()}));}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+
+// ════════════════════════════════════════
+//  INVESTIGATION AREAS
+// ════════════════════════════════════════
+const INVEST_AREAS=[
+  {
+    id:'amigos',icon:'👥',label:'Testimonio amigos',locked:false,
+    title:'Lo que vieron los compañeros',
+    content:`<p style="font-size:14px;color:#8ad4b0;line-height:1.7;margin-bottom:10px">Los tres compañeros de Mateo cuentan lo que ocurrió:</p><div class="data-highlight"><div class="dh-row"><div class="dh-key">JAVIER (amigo)</div><div class="dh-val red">"Comió como 6 bayas moradas. Dijo que sabían dulce."</div></div><div class="dh-row"><div class="dh-key">CAMILA (amiga)</div><div class="dh-val red">"A los 10 minutos empezó a temblar y no podía caminar recto."</div></div><div class="dh-row"><div class="dh-key">TOMÁS (amigo)</div><div class="dh-val" style="color:var(--glow5)">"Dijo que veía todo raro y luego se cayó. No reconocía el lugar."</div></div><div class="dh-row"><div class="dh-key">TIEMPO TRANSCURRIDO</div><div class="dh-val red">~45 minutos desde ingesta</div></div></div>`,
+    effect:()=>{updateStability(+5);toast('👥 Testimonio registrado');}
+  },
+  {
+    id:'planta',icon:'🌿',label:'Muestra de planta',locked:false,
+    title:'Análisis botánico de la planta',
+    content:`<div class="data-highlight"><div class="dh-row"><div class="dh-key">ESPECIE PROBABLE</div><div class="dh-val purple">Atropa belladonna (belladona) — pendiente confirmar</div></div><div class="dh-row"><div class="dh-key">PRINCIPIO ACTIVO</div><div class="dh-val red">Alcaloides anticolinérgicos + inhibidores de acetilcolinesterasa</div></div><div class="dh-row"><div class="dh-key">MECANISMO</div><div class="dh-val red">Bloquea eliminación de neurotransmisor en espacio sináptico</div></div><div class="dh-row"><div class="dh-key">RIESGO MAYOR</div><div class="dh-val red">Depresión del tronco encefálico — paro respiratorio</div></div></div><div style="background:rgba(204,136,255,.07);border:1px solid rgba(204,136,255,.2);padding:10px;margin-top:8px"><div style="font-family:var(--mono);font-size:9px;color:var(--glow6);margin-bottom:4px">💡 MECANISMO CLAVE</div><div style="font-size:12px;color:#8ad4b0;line-height:1.6">La toxina <strong>bloquea la acetilcolinesterasa</strong>, enzima que normalmente destruye el neurotransmisor acetilcolina después de cada sinapsis. Sin esa "limpieza", la señal de "¡contráete!" nunca para → espasmos continuos.</div></div>`,
+    effect:()=>{updateStability(+4);toast('🌿 Muestra analizada');}
+  },
+  {
+    id:'neuro',icon:'🧠',label:'Mapa neurológico',locked:false,
+    title:'Mapa de estructuras del SNC afectadas',
+    content:`<p style="font-size:14px;color:#8ad4b0;margin-bottom:10px">Las tres estructuras del SNC comprometidas en el caso de Mateo:</p><div class="data-highlight"><div class="dh-row"><div class="dh-key">🧠 CEREBRO</div><div class="dh-val purple">Confusión, desorientación, alucinaciones leves</div></div><div class="dh-row"><div class="dh-key">⚖️ CEREBELO</div><div class="dh-val" style="color:var(--glow5)">Ataxia, no puede mantenerse en pie, tambaleo</div></div><div class="dh-row"><div class="dh-key">⚡ TRONCO ENCEFÁLICO</div><div class="dh-val red">Respiración 8/min — riesgo de paro respiratorio</div></div></div><div style="background:rgba(255,75,110,.07);border:1px solid rgba(255,75,110,.2);padding:10px;margin-top:8px"><div style="font-family:var(--mono);font-size:9px;color:var(--glow2);margin-bottom:4px">⚠ ESTRUCTURA EN MAYOR RIESGO</div><div style="font-size:12px;color:#8ad4b0;line-height:1.6">El <strong>tronco encefálico</strong> controla funciones automáticas de supervivencia: ritmo cardíaco y frecuencia respiratoria. Si la toxina lo deprime completamente, Mateo entrará en paro respiratorio.</div></div>`,
+    effect:()=>{updateStability(+4);toast('🧠 Mapa neurológico registrado');}
+  },
+  {
+    id:'sinapsis',icon:'⚡',label:'Diagrama sináptico',locked:true,
+    title:'Cómo funciona la sinapsis — y qué bloqueó la toxina',
+    content:`<p style="font-size:14px;color:#8ad4b0;margin-bottom:10px">El mecanismo normal de la sinapsis:</p><div class="data-highlight"><div class="dh-row"><div class="dh-key">1. IMPULSO ELÉCTRICO</div><div class="dh-val purple">Viaja por el axón hasta el terminal sináptico</div></div><div class="dh-row"><div class="dh-key">2. LIBERACIÓN</div><div class="dh-val purple">Neurotransmisor se libera al espacio sináptico</div></div><div class="dh-row"><div class="dh-key">3. RECEPCIÓN</div><div class="dh-val purple">Receptor de neurona siguiente "abre la puerta"</div></div><div class="dh-row"><div class="dh-key">4. LIMPIEZA NORMAL</div><div class="dh-val" style="color:var(--glow3)">Enzima destruye el neurotransmisor → señal se detiene</div></div><div class="dh-row"><div class="dh-key">4. CON TOXINA ☠</div><div class="dh-val red">Enzima bloqueada → neurotransmisor se acumula → señal infinita → espasmos</div></div></div>`,
+    effect:()=>{}
+  },
+  {
+    id:'neurona',icon:'🔬',label:'Partes de la neurona',locked:false,
+    title:'Las partes de la neurona y sus funciones',
+    content:`<p style="font-size:14px;color:#8ad4b0;margin-bottom:10px">La neurona es la célula especializada en transmitir información eléctrica:</p><div class="data-highlight"><div class="dh-row"><div class="dh-key">DENDRITAS</div><div class="dh-val purple">Reciben señales de otras neuronas — las "antenas"</div></div><div class="dh-row"><div class="dh-key">SOMA (cuerpo celular)</div><div class="dh-val purple">Contiene el núcleo — mantiene viva la célula</div></div><div class="dh-row"><div class="dh-key">AXÓN</div><div class="dh-val purple">Lleva el impulso lejos del soma — el "cable"</div></div><div class="dh-row"><div class="dh-key">VAINA DE MIELINA</div><div class="dh-val purple">Aísla el axón para que el impulso viaje rápido</div></div><div class="dh-row"><div class="dh-key">NÓDULOS DE RANVIER</div><div class="dh-val" style="color:var(--glow4)">Espacios sin mielina donde el impulso "salta" — conducción saltatoria</div></div></div><div style="background:rgba(204,136,255,.07);border:1px solid rgba(204,136,255,.2);padding:10px;margin-top:8px"><div style="font-family:var(--mono);font-size:9px;color:var(--glow6);margin-bottom:4px">💡 CASO DE MATEO</div><div style="font-size:12px;color:#8ad4b0;line-height:1.6">La toxina hace que los axones envíen señales sin parar a los músculos. La vaina de mielina acelera esa transmisión errónea, haciendo que los espasmos sean más rápidos e intensos.</div></div>`,
+    effect:()=>{updateStability(+3);toast('🔬 Partes de la neurona revisadas');}
+  },
+];
+
+// ════════════════════════════════════════
+//  ALERTS — 25 PREGUNTAS NIVEL 2° MEDIO
+//  Correct answer distribution: A=7 B=6 C=6 D=6
+//  2 instakill questions
+// ════════════════════════════════════════
+const ALERTS=[
+// ─── FASE 1 ───
+{
+  id:'n1',phase:1,type:'critical',typeLabel:'⚠ ENFERMERÍA — URGENTE',
+  title:'Respiración de Mateo: 8 veces por minuto',
+  preview:'Frecuencia respiratoria crítica — la norma es 12-20 resp/min...',
+  timed:true,timeLimit:80,
+  narrative:`Enfermería llama urgente: <strong>"Doctor/a, Mateo respira solo 8 veces por minuto. Lo normal para su edad es entre 12 y 20. ¿Qué estructura del cerebro controla esto y qué riesgo tiene?"</strong>`,
+  question:'¿Qué estructura del sistema nervioso central controla la frecuencia respiratoria de Mateo y por qué está en peligro?',
+  options:[
+    {text:'El cerebelo, porque es el encargado de coordinar todos los movimientos voluntarios del cuerpo, incluyendo los músculos que participan en la respiración de forma directa.',correct:false},
+    {text:'El tronco encefálico, porque controla las funciones automáticas de supervivencia como la respiración; si la toxina lo deprime más, Mateo podría dejar de respirar por completo.',correct:true}, // B
+    {text:'El cerebro (corteza), porque todas las funciones del organismo son controladas por la corteza cerebral, que es la estructura más importante del sistema nervioso central.',correct:false},
+    {text:'Las dendritas de las neuronas motoras, porque reciben la señal de respirar y si están bloqueadas por la toxina, el músculo diafragma ya no recibe la orden de contraerse.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'El <strong>tronco encefálico</strong> contiene centros vitales que regulan la respiración y el ritmo cardíaco de forma automática. Si la toxina lo deprime, Mateo puede entrar en paro respiratorio sin previo aviso.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El tronco encefálico es la estructura de soporte vital que controla la respiración automática. Su depresión por la toxina es el mayor riesgo para Mateo en este momento.'},
+  onCorrect:()=>{updateStability(+8);updateFR(+1);},
+  onFail:()=>{updateStability(-5);updateFR(-1);},
+},
+{
+  id:'n2',phase:1,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — EVALUACIÓN',
+  title:'Mateo no puede mantenerse en pie: ¿qué estructura falló?',
+  preview:'Ataxia severa. Los compañeros dicen que se tambalea como mareado...',
+  timed:false,
+  narrative:`Los compañeros de Mateo describen: <strong>"Se puso a caminar raro, como si estuviera mareado. No podía tocar su nariz con el dedo. Se caía para todos lados."</strong><br><br>El equipo lo llama <strong>ataxia</strong>: dificultad para coordinar movimientos.`,
+  question:'¿Qué parte del sistema nervioso central explica la ataxia y la dificultad para mantenerse en pie de Mateo?',
+  options:[
+    {text:'El tronco encefálico, porque es el que controla el balance corporal y cuando se ve afectado genera mareos, pérdida de equilibrio y caídas en todos los pacientes.',correct:false},
+    {text:'Las dendritas neuronales, porque reciben mal las señales cuando hay una toxina presente y eso produce movimientos descoordinados en todo el sistema motor del cuerpo.',correct:false},
+    {text:'El cerebro (corteza motora), porque controla todos los movimientos y si está afectado la persona pierde la capacidad de caminar normalmente y coordinar sus extremidades.',correct:false},
+    {text:'El cerebelo, porque su función específica es coordinar movimientos finos, la postura y el equilibrio; cuando falla, el cuerpo pierde esa coordinación generando ataxia.',correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'El <strong>cerebelo</strong> es el "estabilizador" del sistema nervioso. Coordina movimientos finos, postura y equilibrio. Cuando la toxina lo afecta, la persona pierde la capacidad de moverse con precisión — exactamente lo que le ocurrió a Mateo.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La ataxia (dificultad para coordinar movimientos y mantener equilibrio) es la señal clásica de que el <strong>cerebelo</strong> está afectado. No el tronco ni la corteza — el cerebelo es el coordinador específico de movimientos y postura.'},
+  onCorrect:()=>{updateStability(+7);},
+  onFail:()=>{updateStability(-4);},
+},
+{
+  id:'n3',phase:1,type:'nurse',typeLabel:'👩‍⚕️ ENFERMERÍA — OBSERVACIÓN',
+  title:'"Mateo no reconoce a sus amigos. Parece confundido"',
+  preview:'Desorientación y confusión — Javier dice que Mateo lo miró sin reconocerlo...',
+  timed:false,
+  narrative:`Javier, el mejor amigo de Mateo, está muy angustiado: <strong>"Me miró a los ojos y no me reconoció. Dijo que veía cosas raras. Nunca lo había visto así."</strong><br><br>El monitor muestra que Mateo responde a estímulos pero no procesa bien la información.`,
+  question:'La confusión, desorientación y las alucinaciones leves de Mateo indican que la toxina afectó principalmente:',
+  options:[
+    {text:'El cerebro (cerebro propiamente tal), porque es la estructura que controla el pensamiento, la memoria, la conciencia y el reconocimiento de personas y del entorno.',correct:true}, // A
+    {text:'El cerebelo, porque cuando el cerebelo falla la persona no solo pierde equilibrio sino también la capacidad de reconocer caras y de procesar información del entorno.',correct:false},
+    {text:'El tronco encefálico, porque es la estructura central que procesa toda la información sensorial y cuando se ve afectado genera confusión y alucinaciones en el paciente.',correct:false},
+    {text:'Los axones de las neuronas motoras, porque cuando el impulso nervioso motor es interrumpido por la toxina, la persona pierde la capacidad cognitiva de reconocer personas.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'El <strong>cerebro</strong> (específicamente la corteza cerebral) controla el pensamiento, la memoria, la conciencia y la percepción del entorno. Cuando la toxina lo afecta, la persona se desorienta, alucina y no reconoce lo que la rodea.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La confusión, desorientación y alucinaciones son señales de que el <strong>cerebro</strong> (corteza cerebral) está afectado. Es la estructura responsable del pensamiento, memoria y reconocimiento del entorno.'},
+  onCorrect:()=>{updateStability(+6);updateConciencia(+1);},
+  onFail:()=>{updateStability(-3);},
+},
+{
+  id:'n4',phase:1,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — PARTES DE NEURONA',
+  title:'¿Qué recibe la señal primero? Las dendritas de Mateo',
+  preview:'Enfermería pregunta qué parte de la neurona recibe la señal de la toxina...',
+  timed:false,
+  narrative:`La enfermera jefe de turno te hace una pregunta para preparar la explicación a los padres de Mateo: <strong>"¿Por dónde entra la señal nerviosa a una neurona? ¿Cuál es la parte receptora?"</strong>`,
+  question:'¿Qué parte de la neurona recibe las señales provenientes de otras neuronas o del entorno?',
+  options:[
+    {text:'Las dendritas, que son las ramificaciones cortas que rodean al soma y reciben las señales electroquímicas de otras neuronas o del ambiente para integrarlas.',correct:true}, // A
+    {text:'El axón, que es la prolongación larga que sale del soma y su función principal es recibir señales del entorno y de otras neuronas para procesarlas adecuadamente.',correct:false},
+    {text:'La vaina de mielina, porque es la estructura que rodea toda la neurona y funciona como antena para captar las señales eléctricas provenientes de neuronas vecinas.',correct:false},
+    {text:'El núcleo celular, porque el núcleo es el encargado de procesar y recibir toda la información que llega a la neurona desde el sistema nervioso periférico.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'Las <strong>dendritas</strong> son las "antenas" de la neurona: ramificaciones cortas que reciben las señales de otras neuronas. En Mateo, las dendritas de sus neuronas motoras están recibiendo señales sin parar por el efecto de la toxina.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'Las <strong>dendritas</strong> son las ramificaciones cortas que reciben señales. El axón las envía. La mielina aísla el axón. El núcleo mantiene viva la célula. ¡No confundas sus funciones!'},
+  onCorrect:()=>{updateStability(+6);},
+  onFail:()=>{updateStability(-3);},
+},
+{
+  id:'n5',phase:1,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — INSTAKILL',
+  instakill:true,
+  title:'⚡ URGENCIA MÁXIMA: Mateo entra en apnea — 3 respiraciones/min',
+  preview:'Monitor alarma. F.R. cayó a 3/min. Paro respiratorio inminente...',
+  timed:true,timeLimit:40,
+  narrative:`<strong class="red" style="color:var(--glow2)">🚨 ALERTA CRÍTICA — TRONCO ENCEFÁLICO</strong><br>El monitor alarma: <strong>frecuencia respiratoria bajó a 3 respiraciones por minuto.</strong> Mateo está pálido y no responde al llamado. El tronco encefálico está siendo gravemente deprimido por la toxina.<br><br>El equipo espera tu indicación inmediata.`,
+  question:'¿Cuál es la acción más urgente y correcta cuando el tronco encefálico está siendo deprimido por una toxina y la respiración es de 3 veces por minuto?',
+  options:[
+    {text:'Observar durante 5 minutos más para ver si la respiración mejora sola antes de intervenir; la toxina puede eliminarse naturalmente sin necesidad de soporte respiratorio.',correct:false},
+    {text:'Dar a Mateo agua para que tome y beba abundante líquido, ya que la hidratación ayuda al cuerpo a eliminar toxinas por la orina de forma más rápida y efectiva.',correct:false},
+    {text:'Asegurar la vía aérea, apoyar la ventilación de inmediato (bolsa-mascarilla o ventilación mecánica), y llamar a soporte vital avanzado urgente para revertir la toxina.',correct:true}, // C
+    {text:'Pedir al paciente que respire más rápido y más profundo, ya que el tronco encefálico puede responder a instrucciones verbales y regular solo la frecuencia respiratoria.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Decisión correcta — Mateo estabilizado',text:'En depresión del tronco encefálico: <strong>vía aérea primero + ventilación de soporte</strong>. El tronco no puede "ser instruido" — es automático. Si falla, hay que suplir la función artificialmente hasta revertir la toxina.'},
+  feedbackFail:{title:'💀 DECISIÓN FATAL — INSTAKILL',text:'La depresión del tronco encefálico con 3 respiraciones/min es una emergencia vital inmediata. Esperar o dar agua no reemplaza la ventilación. Mateo entró en paro respiratorio.'},
+  onCorrect:()=>{updateStability(+12);updateFR(+4);toast('✅ Vía aérea asegurada — Mateo estabilizado');},
+  onFail:()=>{triggerDeath('Mateo entró en paro respiratorio. La depresión del tronco encefálico no fue manejada correctamente. La toxina bloqueó los centros respiratorios vitales.');},
+},
+
+// ─── FASE 2 ───
+{
+  id:'n6',phase:2,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — NEURONA',
+  title:'¿Para qué sirve el soma de la neurona?',
+  preview:'El equipo prepara material educativo para los padres de Mateo...',
+  timed:false,
+  narrative:`El médico adjunto prepara un material para explicar el caso a los padres de Mateo y te pide que expliques las partes de la neurona. Primero: el soma (cuerpo celular).`,
+  question:'¿Cuál es la función principal del soma o cuerpo celular de la neurona?',
+  options:[
+    {text:'Transmitir el impulso nervioso rápidamente hacia otras neuronas a través de una conexión directa entre neuronas vecinas del sistema nervioso periférico.',correct:false},
+    {text:'Recibir todas las señales del entorno y del ambiente para enviarlas directamente al músculo sin pasar por ninguna otra estructura celular de la neurona.',correct:false},
+    {text:'Aislar eléctricamente al axón para que el impulso nervioso no se pierda durante el trayecto y pueda viajar a mayor velocidad hacia el músculo efector.',correct:false},
+    {text:'Contener el núcleo y los organelos celulares; mantiene viva la neurona y es donde se integran las señales recibidas por las dendritas antes de generar una respuesta.',correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'El <strong>soma o cuerpo celular</strong> es el "cuartel general" de la neurona: contiene el núcleo, los organelos y se encarga de mantener viva la célula. También integra las señales recibidas en las dendritas para decidir si genera o no un impulso nervioso.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El soma (cuerpo celular) contiene el núcleo y mantiene viva a la neurona. Las dendritas reciben señales. El axón transmite el impulso. La mielina aísla el axón. Cada parte tiene su función específica.'},
+  onCorrect:()=>{updateStability(+6);},
+  onFail:()=>{updateStability(-3);},
+},
+{
+  id:'n7',phase:2,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — MIELINA',
+  title:'La vaina de mielina: ¿para qué sirve el "aislante"?',
+  preview:'Los espasmos de Mateo se propagan rápido — algo acelera las señales...',
+  timed:false,
+  narrative:`El equipo observa que los espasmos musculares de Mateo se propagan muy rápidamente por todo el cuerpo. Alguien pregunta: <strong>"¿Qué hace que el impulso nervioso viaje tan rápido?"</strong>`,
+  question:'¿Cuál es la función de la vaina de mielina en la transmisión del impulso nervioso?',
+  options:[
+    {text:'Recibir la señal química de otras neuronas y transformarla en señal eléctrica para que el soma pueda procesarla correctamente antes de generar una respuesta adecuada.',correct:false},
+    {text:'Envolver el axón como un aislante, permitiendo que el impulso nervioso viaje más rápido y sin pérdida de energía, similar al plástico que recubre un cable eléctrico.',correct:true}, // B
+    {text:'Almacenar los neurotransmisores que serán liberados en el espacio sináptico cuando llegue el impulso nervioso al terminal del axón de la neurona presináptica.',correct:false},
+    {text:'Conectar físicamente dos neuronas a través de un puente directo que permite que la señal eléctrica pase sin necesidad de ningún mensajero químico en el espacio.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'La <strong>vaina de mielina</strong> es una capa de grasa que rodea al axón como un aislante plástico. Gracias a ella, el impulso "salta" entre los nódulos de Ranvier (conducción saltatoria), viajando hasta 100 veces más rápido que sin ella.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La vaina de mielina aísla el axón para acelerar la conducción. Sin mielina, el impulso viaja lento y se pierde energía. Con mielina, el impulso "salta" entre nódulos de Ranvier, viajando muy rápido.'},
+  onCorrect:()=>{updateStability(+7);updateToxina(-5);},
+  onFail:()=>{updateStability(-4);},
+},
+{
+  id:'n8',phase:2,type:'lab',typeLabel:'🧪 TOXICOLOGÍA — RESULTADO PARCIAL',
+  title:'Resultado toxicológico: alcaloides identificados',
+  preview:'Toxicología confirma: inhibidor de acetilcolinesterasa presente...',
+  timed:false,
+  narrative:`Toxicología sube el primer resultado:`,
+  dataHighlight:[
+    {key:'Sustancia identificada',val:'Inhibidor de acetilcolinesterasa',alert:true,note:'Bloquea destrucción del NT'},
+    {key:'Neurotransmisor afectado',val:'Acetilcolina (ACh)',alert:true,note:'NT de unión neuromuscular'},
+    {key:'Sitio de acción',val:'Espacio sináptico',alert:true,note:'Acúmulo de ACh'},
+    {key:'Efecto muscular',val:'Contracción continua',alert:true,note:'Espasmo sin fin'},
+  ],
+  question:'¿Por qué el bloqueo de la acetilcolinesterasa genera espasmos musculares continuos en Mateo?',
+  options:[
+    {text:'Porque la acetilcolina destruida no puede generar más señales y los músculos de Mateo quedan completamente paralizados sin recibir ninguna orden para contraerse.',correct:false},
+    {text:'Porque sin acetilcolinesterasa, la acetilcolina se acumula en el espacio sináptico enviando la señal de "¡contráete!" sin parar, generando espasmos musculares continuos en Mateo.',correct:true}, // B
+    {text:'Porque la toxina destruye los receptores de la neurona siguiente y sin receptores ningún neurotransmisor puede entregar el mensaje, generando una respuesta exagerada.',correct:false},
+    {text:'Porque la acetilcolinesterasa bloquea el axón y sin axón el impulso nervioso no puede viajar al músculo, causando contracciones involuntarias e incontrolables en todo el cuerpo.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto — Mecanismo de la toxina',text:'La acetilcolinesterasa es la enzima que <strong>destruye la acetilcolina</strong> después de cada sinapsis para "limpiar" el espacio. Sin ella, la ACh se acumula → el receptor sigue activado → la señal de "contráete" nunca para → espasmos continuos.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La acetilcolinesterasa se encarga de destruir el neurotransmisor después de cada uso. Sin esa "limpieza", el neurotransmisor se acumula en el espacio sináptico y sigue enviando la señal repetidamente — generando espasmos que no ceden.'},
+  onCorrect:()=>{updateStability(+9);updateToxina(-8);showToxReport();},
+  onFail:()=>{updateStability(-5);},
+},
+{
+  id:'n9',phase:2,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — EL AXÓN',
+  title:'El cable de transmisión: ¿qué hace el axón?',
+  preview:'¿Cómo llega la señal desde el soma hasta el músculo?',
+  timed:false,
+  narrative:`Uno de los compañeros de Mateo pregunta curioso: <strong>"¿Cómo la señal del cerebro llega tan rápido hasta el músculo? ¿Hay como un cable?"</strong><br><br>Es el momento perfecto para explicar el axón.`,
+  question:'¿Cuál es la función del axón en la neurona?',
+  options:[
+    {text:'Recibir las señales de otras neuronas y del ambiente para integrarlas con las señales que llegan al soma, siendo la principal zona de entrada de información nerviosa.',correct:false},
+    {text:'Almacenar los neurotransmisores en vesículas y liberarlos al espacio sináptico cuando el impulso nervioso llega al terminal, completando la comunicación química entre neuronas.',correct:false},
+    {text:'Llevar el impulso nervioso alejándose del soma hacia otra neurona o hacia un músculo; es la prolongación larga que funciona como el "cable" de transmisión de la señal.',correct:true}, // C
+    {text:'Producir la energía que necesita la neurona para funcionar; es la estructura donde se sintetizan las moléculas de ATP que alimentan toda la actividad eléctrica celular.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'El <strong>axón</strong> es la prolongación larga que lleva el impulso nervioso <em>lejos</em> del soma hacia otra neurona o hacia un músculo efector. Es el "cable" de transmisión de la neurona, recubierto por la vaina de mielina para ir más rápido.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El axón transmite el impulso lejos del soma. Las dendritas lo reciben. El soma lo procesa. La mielina acelera la conducción. Cada parte tiene su rol específico en la neurona.'},
+  onCorrect:()=>{updateStability(+6);},
+  onFail:()=>{updateStability(-3);},
+},
+{
+  id:'n10',phase:2,type:'nurse',typeLabel:'👩‍⚕️ ENFERMERÍA — SINAPSIS',
+  title:'¿Por qué las neuronas no se tocan? El espacio sináptico',
+  preview:'Enfermería pregunta cómo la señal "salta" entre neuronas...',
+  timed:false,
+  narrative:`La enfermera jefe te pregunta para entender mejor el caso: <strong>"¿Las neuronas están pegadas entre sí? ¿Cómo pasa la señal de una a otra si no se tocan?"</strong>`,
+  question:'¿Qué es el espacio sináptico y cuál es su importancia en la transmisión nerviosa?',
+  options:[
+    {text:'Es la zona interna del axón donde se produce el impulso eléctrico; sin ese espacio, la señal no podría generarse ni viajar hacia el terminal axónico de la neurona siguiente.',correct:false},
+    {text:'Es la brecha microscópica entre el terminal del axón de una neurona y la dendrita de la siguiente; permite que los neurotransmisores transporten el mensaje de neurona a neurona.',correct:true}, // B
+    {text:'Es el espacio que separa el soma del axón dentro de una misma neurona; allí se decide si el impulso viaja o no dependiendo de la intensidad de la señal recibida.',correct:false},
+    {text:'Es la capa de grasa que rodea el axón y actúa como separador entre el interior eléctrico de la neurona y el fluido extracelular que rodea a todas las células nerviosas.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'El <strong>espacio sináptico</strong> es la brecha microscópica entre dos neuronas. Las neuronas nunca se tocan físicamente. Allí los neurotransmisores "nadan" desde el terminal del axón hasta los receptores de la neurona siguiente.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El espacio sináptico es la brecha microscópica entre dos neuronas. Son los neurotransmisores quienes "cruzan" ese espacio llevando el mensaje de una neurona a otra de forma química.'},
+  onCorrect:()=>{updateStability(+7);},
+  onFail:()=>{updateStability(-3);},
+},
+{
+  id:'n11',phase:2,type:'lab',typeLabel:'🧪 NEUROLOGÍA — NEUROTRANSMISOR',
+  title:'Los mensajeros químicos: ¿qué son los neurotransmisores?',
+  preview:'El laboratorio pregunta sobre la acetilcolina de Mateo...',
+  timed:false,
+  narrative:`Toxicología necesita que el equipo entienda el rol de la acetilcolina antes de definir el antídoto. El médico adjunto te pregunta: <strong>"¿Qué son los neurotransmisores y qué papel juegan en la sinapsis?"</strong>`,
+  question:'¿Cuál es la función de los neurotransmisores en la sinapsis?',
+  options:[
+    {text:'Son los canales eléctricos que permiten que el voltaje de la neurona presináptica se transfiera directamente a la neurona postsináptica sin necesidad de ninguna molécula química.',correct:false},
+    {text:'Son moléculas que se liberan al espacio sináptico desde el terminal del axón y, al unirse a receptores de la neurona siguiente, transmiten el mensaje nervioso de forma química.',correct:true}, // B
+    {text:'Son enzimas que destruyen el impulso eléctrico dentro del axón para que la señal no se propague más allá de donde debe llegar y no active neuronas no deseadas.',correct:false},
+    {text:'Son proteínas que forman la vaina de mielina y permiten que el axón conduzca la señal eléctrica más rápido al actuar como aislante entre el interior y exterior celular.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'Los <strong>neurotransmisores</strong> son los "mensajeros químicos" de la sinapsis. Se liberan desde el terminal del axón, cruzan el espacio sináptico y se unen a receptores específicos de la neurona siguiente, "entregando el mensaje".'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'Los neurotransmisores son moléculas químicas que llevan el mensaje de una neurona a otra a través del espacio sináptico. No son eléctricos: son químicos. Esa transformación eléctrica→química→eléctrica es la esencia de la sinapsis.'},
+  onCorrect:()=>{updateStability(+7);updateToxina(-5);},
+  onFail:()=>{updateStability(-4);},
+},
+
+// ─── FASE 3 ───
+{
+  id:'n12',phase:3,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — RECEPTORES',
+  title:'¿Para qué sirven los receptores en la sinapsis?',
+  preview:'Si los neurotransmisores son las llaves, ¿qué son los receptores?',
+  timed:false,
+  narrative:`El médico adjunto usa una metáfora: <strong>"Los neurotransmisores son como llaves, y los receptores son las cerraduras. Solo la llave correcta abre la puerta correcta."</strong><br><br>En Mateo, la acetilcolina acumulada sigue "presionando las cerraduras" sin parar.`,
+  question:'¿Cuál es la función de los receptores en la membrana de la neurona postsináptica?',
+  options:[
+    {text:'Son proteínas que reconocen y se activan únicamente cuando el neurotransmisor específico correcto se une a ellas, generando la respuesta en la neurona o músculo receptor.',correct:true}, // A
+    {text:'Son los canales que producen y almacenan los neurotransmisores dentro del soma para que estén disponibles cuando se necesite enviar una señal a la siguiente neurona.',correct:false},
+    {text:'Son las enzimas que destruyen el neurotransmisor en el espacio sináptico después de que entregó el mensaje, limpiando la brecha para preparar la siguiente sinapsis.',correct:false},
+    {text:'Son las estructuras que forman el espacio sináptico al separar físicamente la membrana de dos neuronas contiguas, manteniendo la distancia necesaria para la comunicación química.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'Los <strong>receptores</strong> son proteínas en la membrana de la neurona receptora o del músculo. Funcionan como "cerraduras": solo se activan cuando el neurotransmisor correcto (la "llave") se une a ellos. En Mateo, la toxina hace que esas cerraduras nunca descansen.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'Los receptores son proteínas "cerraduras" en la neurona receptora. Solo responden al neurotransmisor específico. En Mateo, la acetilcolina acumulada mantiene los receptores musculares activados constantemente → espasmos sin fin.'},
+  onCorrect:()=>{updateStability(+8);updateToxina(-7);},
+  onFail:()=>{updateStability(-4);},
+},
+{
+  id:'n13',phase:3,type:'critical',typeLabel:'⚠ ALERTA — MECANISMO COMPLETO',
+  title:'¿Por qué los espasmos de Mateo no cesan? Explícalo todo',
+  preview:'El médico adjunto pide la explicación completa del mecanismo...',
+  timed:true,timeLimit:80,
+  narrative:`El Dr. Vega te interpela: <strong>"Explícame paso a paso por qué los músculos de Mateo no dejan de contraerse. Quiero toda la cadena: desde el axón hasta el espasmo."</strong>`,
+  question:'¿Cuál de las siguientes explica mejor el mecanismo completo de los espasmos musculares en Mateo?',
+  options:[
+    {text:'El axón de las neuronas motoras se destruye por la toxina, impidiendo que el impulso llegue al músculo, lo que genera contracciones involuntarias por falta de señal inhibitoria.',correct:false},
+    {text:'La toxina bloquea la acetilcolinesterasa → acetilcolina se acumula en el espacio sináptico → receptores musculares siguen activados → señal de "contráete" sin parar → espasmos.',correct:true}, // B
+    {text:'Las dendritas de las neuronas motoras son destruidas por la toxina, impidiendo que reciban la señal de parar, lo que deja al músculo en estado permanente de contracción.',correct:false},
+    {text:'La vaina de mielina es corroída por la toxina, haciendo que el impulso viaje más lento y llegue desordenado al músculo, generando contracciones caóticas e involuntarias.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Mecanismo completo comprendido',text:'Exacto: toxina bloquea acetilcolinesterasa → ACh se acumula en espacio sináptico → receptores musculares nunca descansan → señal "¡contráete!" en bucle infinito → espasmos sin fin. Este es el "cortocircuito" sináptico de Mateo.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La toxina actúa en el espacio sináptico, bloqueando la destrucción de la acetilcolina. Sin esa destrucción, el neurotransmisor sigue estimulando los receptores del músculo indefinidamente → espasmos continuos.'},
+  onCorrect:()=>{updateStability(+10);updateToxina(-10);updateConciencia(+2);},
+  onFail:()=>{updateStability(-6);},
+},
+{
+  id:'n14',phase:3,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — SISTEMA NERVIOSO',
+  title:'¿Qué es exactamente el Sistema Nervioso Central?',
+  preview:'Los padres de Mateo preguntan qué es el SNC...',
+  timed:false,
+  narrative:`Los padres de Mateo llegan angustiados. El padre pregunta: <strong>"¿El sistema nervioso central qué es exactamente? ¿Es solo el cerebro?"</strong>`,
+  question:'¿Qué estructuras forman el Sistema Nervioso Central (SNC)?',
+  options:[
+    {text:'El cerebro solamente, ya que es la estructura que controla todas las funciones del organismo y es la más importante y compleja del sistema nervioso humano.',correct:false},
+    {text:'El encéfalo (que incluye cerebro, cerebelo y tronco encefálico) y la médula espinal; juntos forman el centro de mando y procesamiento del sistema nervioso.',correct:true}, // B
+    {text:'Las neuronas motoras y sensoriales que recorren todo el cuerpo, conectando los órganos con el cerebro para enviar y recibir información de forma continua.',correct:false},
+    {text:'El cerebro y el cerebelo exclusivamente, ya que el tronco encefálico es parte del sistema nervioso periférico por su función en la regulación de órganos internos.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto',text:'El <strong>SNC</strong> está formado por el <strong>encéfalo</strong> (cerebro + cerebelo + tronco encefálico) y la <strong>médula espinal</strong>. Es el "centro de mando" que procesa toda la información y genera respuestas. En Mateo, las tres partes del encéfalo están afectadas.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El SNC incluye el encéfalo (cerebro, cerebelo y tronco encefálico) más la médula espinal. No es solo el cerebro, y el tronco encefálico sí es parte del SNC — de hecho, es su parte más crítica para la supervivencia.'},
+  onCorrect:()=>{updateStability(+7);},
+  onFail:()=>{updateStability(-3);},
+},
+{
+  id:'n15',phase:3,type:'nurse',typeLabel:'👩‍⚕️ ENFERMERÍA — CASO MATEO',
+  title:'¿Por qué fue el CEREBELO el primero en fallar en Mateo?',
+  preview:'Los compañeros dicen que "primero se puso a tambalear, luego se confundió"...',
+  timed:false,
+  narrative:`Los compañeros de Mateo describen la secuencia: <strong>"Primero se puso a caminar raro y se caía. Después fue que empezó a decir cosas sin sentido. Al final ya no respondía."</strong><br>Esta secuencia es clave para entender qué estructura se vio afectada primero.`,
+  question:'¿Por qué el cerebelo se vio afectado antes que el cerebro y el tronco encefálico en el caso de Mateo?',
+  options:[
+    {text:'El cerebelo está más cerca del estómago y por eso la toxina ingerida llega primero a esa estructura antes de distribuirse al resto del sistema nervioso central.',correct:false},
+    {text:'El cerebelo es más sensible a toxinas porque tiene menos protección sanguínea que el cerebro y el tronco, y sus neuronas coordinadoras son las más vulnerables a interferencias.',correct:false},
+    {text:'El cerebelo tiene más neuronas que cualquier otra estructura del SNC; al ser el más grande, la toxina encontró más sinapsis donde actuar y se manifestó primero en él.',correct:false},
+    {text:'La coordinación y el equilibrio (cerebelo) son funciones más "finas" que fallan antes que el pensamiento básico (cerebro) o la respiración automática (tronco) cuando hay interferencia nerviosa.',correct:true}, // D
+  ],
+  feedbackOk:{title:'✅ Análisis correcto',text:'Exacto. Las funciones de coordinación fina del cerebelo son las primeras en perturbarse porque requieren señalización nerviosa muy precisa. La confusión cognitiva (cerebro) y la depresión respiratoria (tronco) aparecen después cuando la concentración de toxina aumenta.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La ataxia (cerebelo) aparece primero porque la coordinación fina requiere señalización más precisa. Con poca toxina ya se altera. La cognición (cerebro) y la respiración automática (tronco) se afectan con concentraciones más altas.'},
+  onCorrect:()=>{updateStability(+8);},
+  onFail:()=>{updateStability(-4);},
+},
+{
+  id:'n16',phase:3,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — INSTAKILL',
+  instakill:true,
+  title:'⚡ NUEVO PICO: Espasmo generalizado — Mateo pierde conciencia total',
+  preview:'Convulsión tónico-clónica. 45 segundos. Apnea post-ictal...',
+  timed:true,timeLimit:35,
+  narrative:`<strong class="red" style="color:var(--glow2)">🚨 CÓDIGO ROJO — BOX 4</strong><br>Mateo presenta convulsión tónico-clónica de 45 segundos. El monitor muestra: frecuencia respiratoria <strong class="red" style="color:var(--glow2)">0 resp/min</strong> post-ictal. Apnea completa. El equipo espera indicación.`,
+  question:'En una convulsión por sobreestimulación sináptica con apnea post-ictal, ¿cuál es la prioridad inmediata?',
+  options:[
+    {text:'Esperar que la convulsión cese sola y que la respiración regrese de forma espontánea; es normal que después de una convulsión haya un período de apnea transitoria sin riesgo.',correct:false},
+    {text:'Asegurar posición lateral de seguridad, ventilar de forma inmediata con bolsa-mascarilla, y preparar administración de antídoto para revertir el bloqueo de acetilcolinesterasa.',correct:true}, // B
+    {text:'Administrar más neurotransmisores intravenosos para compensar el agotamiento sináptico causado por la sobreestimulación; el músculo diafragma necesita más señal para contraerse.',correct:false},
+    {text:'Colocar a Mateo boca arriba sin ningún tipo de soporte respiratorio y esperar a que el tronco encefálico retome el control de la respiración una vez que pase el estado post-ictal.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Decisión correcta — Crisis controlada',text:'Post-convulsión con apnea: posición lateral + ventilación inmediata + antídoto. La apnea post-ictal no es "normal que esperar" cuando hay una toxina activa. El diafragma necesita soporte hasta que el antídoto revierta el bloqueo sináptico.'},
+  feedbackFail:{title:'💀 DECISIÓN FATAL — INSTAKILL',text:'La apnea post-ictal en un paciente con toxina activa que bloquea la acetilcolinesterasa NO es benigna. Sin ventilación inmediata, el paro respiratorio fue irreversible. Mateo no sobrevivió.'},
+  onCorrect:()=>{updateStability(+10);updateFR(+3);updateConciencia(+1);toast('✅ Convulsión manejada — antídoto iniciado');},
+  onFail:()=>{triggerDeath('Mateo presentó apnea post-ictal tras convulsión generalizada. La falta de ventilación inmediata resultó en daño cerebral hipóxico irreversible.');},
+},
+
+// ─── FASE 4 ───
+{
+  id:'n17',phase:4,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — INTEGRACIÓN',
+  title:'La sinapsis normal vs. la sinapsis con toxina: diferencias',
+  preview:'El equipo pide un resumen comparativo del mecanismo...',
+  timed:false,
+  narrative:`El Dr. Vega pide un resumen final: <strong>"Explícame cómo funciona una sinapsis normal y cómo la toxina la alteró en Mateo. Quiero las diferencias claras."</strong>`,
+  question:'¿Cuál describe correctamente la diferencia entre una sinapsis normal y la sinapsis alterada por la toxina en Mateo?',
+  options:[
+    {text:'En la sinapsis normal el neurotransmisor se libera y nunca se destruye; con la toxina el neurotransmisor es destruido inmediatamente, impidiendo que la señal llegue al músculo.',correct:false},
+    {text:'En la sinapsis normal el neurotransmisor se libera, activa el receptor y luego es destruido por enzimas para limpiar el espacio; con la toxina la enzima falla y el NT se acumula enviando señal infinita.',correct:true}, // B
+    {text:'En la sinapsis normal las neuronas se conectan físicamente; con la toxina ese contacto físico se rompe generando un espacio sináptico artificial que impide la transmisión normal.',correct:false},
+    {text:'En la sinapsis normal el axón conduce el impulso sin mielina; con la toxina la mielina se destruye y el impulso viaja más lento generando la respuesta exagerada que produce los espasmos.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Comparación correcta',text:'<strong>Sinapsis normal:</strong> NT se libera → activa receptor → enzima destruye NT → señal termina. <strong>Con toxina:</strong> NT se libera → activa receptor → enzima bloqueada → NT se acumula → señal no termina → espasmos continuos. La diferencia es la "limpieza" sináptica.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'La diferencia clave está en la "limpieza": en la sinapsis normal, las enzimas destruyen el neurotransmisor después de usarlo. Con la toxina, esa destrucción se bloquea y el NT sigue activando el receptor indefinidamente.'},
+  onCorrect:()=>{updateStability(+9);updateToxina(-8);},
+  onFail:()=>{updateStability(-4);},
+},
+{
+  id:'n18',phase:4,type:'nurse',typeLabel:'👩‍⚕️ CIERRE — EVALUACIÓN',
+  title:'El tronco encefálico: la estructura de soporte vital',
+  preview:'Padres de Mateo preguntan qué estructura estuvo en mayor riesgo...',
+  timed:false,
+  narrative:`Los padres preguntan: <strong>"¿Qué parte del cerebro de nuestro hijo estaba en mayor peligro? ¿Qué hubiera pasado si llegábamos 10 minutos más tarde?"</strong>`,
+  question:'¿Por qué el tronco encefálico era la estructura en mayor riesgo en el caso de Mateo?',
+  options:[
+    {text:'Porque es la estructura más grande del encéfalo y por eso acumula más toxina que el cerebro o el cerebelo, siendo la primera en sufrir daño cuando hay una sustancia extraña.',correct:false},
+    {text:'Porque controla funciones voluntarias como caminar y hablar, y si se daña la persona pierde la capacidad de moverse, lo que representa el mayor riesgo para la calidad de vida.',correct:false},
+    {text:'Porque controla funciones automáticas de supervivencia como respiración y ritmo cardíaco; si la toxina lo deprime completamente, el organismo deja de mantener esas funciones vitales.',correct:true}, // C
+    {text:'Porque es la estructura más antigua del sistema nervioso y por tanto la más frágil; las toxinas siempre afectan primero a las estructuras más antiguas evolutivamente hablando.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Correcto — La estructura de soporte vital',text:'El <strong>tronco encefálico</strong> controla las funciones automáticas de supervivencia (respiración, ritmo cardíaco). Son involuntarias — el cuerpo las hace solo, sin que lo pensemos. Si la toxina las bloquea, el organismo no puede mantenerse vivo por sí mismo.'},
+  feedbackFail:{title:'⚠ Incorrecto',text:'El tronco encefálico controla funciones automáticas de supervivencia: respiración y ritmo cardíaco. No necesitas pensar para respirar — el tronco lo hace solo. Si la toxina lo bloquea, esas funciones se detienen y el organismo no puede mantenerse vivo.'},
+  onCorrect:()=>{updateStability(+8);updateFR(+2);},
+  onFail:()=>{updateStability(-3);},
+},
+{
+  id:'n19',phase:4,type:'lab',typeLabel:'🧪 INTEGRACIÓN — NEURONA COMPLETA',
+  title:'El viaje completo del impulso nervioso en Mateo',
+  preview:'El equipo pide el trayecto completo: desde estímulo hasta espasmo...',
+  timed:false,
+  narrative:`El médico adjunto plantea la pregunta de integración final: <strong>"Cuéntame el trayecto completo del impulso nervioso en Mateo: desde que la toxina estimula una neurona hasta que el músculo se contrae."</strong>`,
+  question:'¿Cuál describe mejor el trayecto completo del impulso nervioso en Mateo?',
+  options:[
+    {text:'Toxina estimula receptor muscular → músculo se contrae → genera impulso eléctrico propio → lo envía a la neurona → neurona lo transmite al cerebro para que genere más señal.',correct:false},
+    {text:'Dendritas reciben señal → soma la integra → axón la conduce (rápido por mielina) → espacio sináptico → NT se libera → receptor muscular activado → espasmo; la toxina impide que el NT se destruya manteniendo el ciclo activo.',correct:true}, // B
+    {text:'Tronco encefálico genera señal → vaina de mielina la amplifica → pasa al cerebelo → soma la integra → axón la lleva al músculo → espasmo; la toxina corroe la mielina acelerando el ciclo.',correct:false},
+    {text:'Toxina bloquea las dendritas → soma pierde control → axón conduce señal invertida → espacio sináptico se cierra → neurotransmisor queda atrapado → músculo se contrae sin parar.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Trayecto completo correcto',text:'Perfecta integración: <strong>Dendritas → soma → axón (mielina acelera) → espacio sináptico → NT → receptor → respuesta muscular</strong>. La toxina bloquea la destrucción del NT en el espacio sináptico → bucle infinito → espasmos de Mateo.'},
+  feedbackFail:{title:'⚠ Trayecto incorrecto',text:'El trayecto es: Dendritas (reciben) → soma (integra) → axón (conduce, mielina acelera) → espacio sináptico (NT cruza) → receptores (se activan) → músculo (se contrae). La toxina actúa en el espacio sináptico.'},
+  onCorrect:()=>{updateStability(+10);updateToxina(-10);updateConciencia(+2);},
+  onFail:()=>{updateStability(-5);},
+},
+{
+  id:'n20',phase:4,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — REFLEXIÓN',
+  title:'Lo que le está pasando a TU cerebro ahora mismo',
+  preview:'¿Puedes conectar el caso de Mateo con tu propio sistema nervioso?',
+  timed:false,
+  narrative:`Mientras Mateo se estabiliza, el Dr. Vega te pregunta algo inesperado: <strong>"Ahora mismo, mientras piensas en este caso, ¿qué está pasando en tu propio sistema nervioso? ¿Puedes describirlo?"</strong>`,
+  question:'¿Cuál de las siguientes afirmaciones describe mejor lo que está ocurriendo en tu sistema nervioso mientras lees esta pregunta?',
+  options:[
+    {text:'Mis ojos reciben la información visual, la envían a la corteza cerebral por impulsos nerviosos, las neuronas de mi cerebro se activan en sinapsis comunicándose con neurotransmisores, y mis músculos oculares son controlados por el cerebelo.',correct:true}, // A
+    {text:'Mi tronco encefálico procesa el texto y lo envía directamente a los músculos sin pasar por el cerebro, ya que es la estructura más eficiente para procesar información compleja.',correct:false},
+    {text:'Mis dendritas absorben la tinta del texto directamente desde la pantalla y la transforman en señal eléctrica que viaja por la médula espinal hasta el cerebro para ser procesada.',correct:false},
+    {text:'La vaina de mielina de mis neuronas genera los pensamientos directamente al contacto con el estímulo visual; sin mielina no podría leer ni comprender ningún tipo de información.',correct:false},
+  ],
+  feedbackOk:{title:'✅ ¡Tu propio SNC en acción!',text:'¡Exacto! Ahora mismo: tus fotorreceptores detectan la luz → impulso nervioso viaja al cerebro → neuronas visuales se activan en sinapsis → neurotransmisores liberados → cerebro procesa el significado → cerebelo coordina tus movimientos oculares. Todo simultáneo y en milisegundos.'},
+  feedbackFail:{title:'⚠ No es así',text:'Mientras lees: ojos → impulso → corteza visual (cerebro) → neuronas se activan → sinapsis con neurotransmisores → procesamiento del significado. El cerebelo coordina tus ojos. El tronco encefálico controla tu respiración mientras lees. Todo ocurre al mismo tiempo.'},
+  onCorrect:()=>{updateStability(+9);},
+  onFail:()=>{updateStability(-3);},
+},
+{
+  id:'n21',phase:4,type:'lab',typeLabel:'🧪 SÍNTESIS — CASO COMPLETO',
+  title:'Síntesis final: ¿qué dañó la toxina exactamente?',
+  preview:'El Dr. Vega pide la síntesis nerviosa completa del caso...',
+  timed:false,
+  narrative:`El Dr. Vega cierra la guardia con la pregunta final: <strong>"En tres estructuras y un mecanismo, dime qué dañó la toxina en Mateo y por qué cada síntoma tiene sentido."</strong>`,
+  question:'¿Cuál de las siguientes síntesis integra mejor todos los mecanismos del caso de Mateo?',
+  options:[
+    {text:'La toxina destruyó las dendritas de las neuronas motoras, impidiendo que recibieran señales; eso generó ataxia (sin señales al cerebelo), confusión (sin señales al cerebro) y dificultad respiratoria (sin señales al tronco).',correct:false},
+    {text:'La toxina bloqueó el axón de las neuronas motoras, impidiendo que el impulso llegara al músculo; los espasmos son contracciones reflexivas por la falta de señal inhibitoria del sistema nervioso.',correct:false},
+    {text:'La toxina bloqueó la acetilcolinesterasa en el espacio sináptico → bucle de señal infinita → espasmos; a la vez, afectó cerebelo (ataxia), cerebro (confusión) y tronco encefálico (depresión respiratoria), siendo este último el riesgo vital máximo.',correct:true}, // C
+    {text:'La toxina corroció la vaina de mielina → impulsos lentos y desorganizados → espasmos por señales erróneas; la ataxia, confusión y depresión respiratoria son consecuencia de la lentitud de los impulsos en cada estructura.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Síntesis perfecta',text:'La toxina actúa en el <strong>espacio sináptico</strong> (bloquea acetilcolinesterasa → ACh infinita → espasmos) y simultáneamente deprime las tres estructuras del SNC: cerebelo (ataxia), cerebro (confusión), tronco encefálico (respiración en riesgo). La integración nerviosa → muscular → vital.'},
+  feedbackFail:{title:'⚠ Síntesis incompleta',text:'La toxina actúa bloqueando la acetilcolinesterasa en el espacio sináptico. Eso genera el bucle de señal infinita que produce espasmos. Y la depresión simultánea de las tres estructuras del SNC explica cada síntoma que presentó Mateo.'},
+  onCorrect:()=>{updateStability(+12);updateToxina(-12);updateConciencia(+2);},
+  onFail:()=>{updateStability(-5);},
+},
+{
+  id:'n22',phase:4,type:'nurse',typeLabel:'👩‍⚕️ CIERRE — PREVENCIÓN',
+  title:'¿Cómo prevenir otro caso como el de Mateo?',
+  preview:'¿Qué recomendarías a los estudiantes antes de otra excursión?',
+  timed:false,
+  narrative:`La directora del colegio llama al hospital. <strong>"Doctor/a, ¿qué le decimos a los alumnos para que esto no vuelva a pasar? ¿Hay algo específico del sistema nervioso que deberían saber para entender el peligro?"</strong>`,
+  question:'¿Cuál es la recomendación más correcta y bien fundamentada para prevenir futuros casos como el de Mateo?',
+  options:[
+    {text:'No comer plantas silvestres desconocidas, porque algunas contienen toxinas que pueden interferir con la sinapsis neuronal bloqueando la comunicación química entre neuronas y generando efectos que van desde espasmos hasta paro respiratorio.',correct:true}, // A
+    {text:'Evitar todas las plantas naturales porque son todas tóxicas para el sistema nervioso; solo los alimentos procesados industrialmente están libres de sustancias que puedan afectar la sinapsis.',correct:false},
+    {text:'Llevar siempre agua abundante en las excursiones porque la hidratación permite que el sistema nervioso elimine rápidamente cualquier toxina antes de que llegue al encéfalo.',correct:false},
+    {text:'No comer frutas ni bayas fuera de casa porque el sistema digestivo de los adolescentes no puede procesar la glucosa natural de las plantas silvestres y eso genera reacciones neurológicas.',correct:false},
+  ],
+  feedbackOk:{title:'✅ Recomendación correcta y fundamentada',text:'Exacto. La recomendación tiene fundamento neurológico real: algunas plantas contienen sustancias que interfieren con la sinapsis (como inhibidores de acetilcolinesterasa). Un pequeño "cortocircuito" en el espacio sináptico puede escalar hasta comprometer el tronco encefálico.'},
+  feedbackFail:{title:'⚠ Recomendación incorrecta o sin fundamento',text:'La recomendación correcta es no comer plantas silvestres desconocidas, con el fundamento real: algunas toxinas bloquean la sinapsis neuronal y pueden escalar desde espasmos hasta paro respiratorio. No todas las plantas son tóxicas, y el agua sola no revierte estos mecanismos.'},
+  onCorrect:()=>{updateStability(+8);},
+  onFail:()=>{updateStability(-2);},
+},
+{
+  id:'n23',phase:3,type:'neuro',typeLabel:'🧠 NEUROLOGÍA — TEXTO LIBRE',
+  title:'Mateo despierta: explícale qué le pasó',
+  preview:'Mateo está más consciente. Quiere saber qué ocurrió...',
+  timed:false,
+  narrative:`Mateo abre los ojos y pregunta con voz débil: <span class="gold">"¿Qué me pasó? ¿Por qué me temblaba todo? ¿Por qué no podía caminar?"</span><br><br>Tienes la oportunidad de explicarle, en términos simples, qué hizo la toxina en su sistema nervioso.`,
+  question:'Explícale a Mateo, con tus propias palabras, qué le hizo la toxina a su sistema nervioso. Usa términos que un joven de 16 años pueda entender.',
+  isText:true,
+  placeholder:'Mateo, lo que pasó es que la planta que comiste tenía una sustancia que alteró tus neuronas. Imagina que tus neuronas son cables que mandan señales a tus músculos...', 
+  feedbackText:'¡Bien hecho! Explicar ciencia en términos simples es una habilidad clave. Lo esencial es que Mateo entienda: 1) sus neuronas mandan señales eléctricas a sus músculos, 2) esas señales se transmiten con "mensajeros químicos" en un pequeño espacio entre neuronas, 3) la toxina hizo que esos mensajeros no pudieran detenerse, 4) por eso sus músculos no paraban de contraerse.',
+  onSubmit:()=>{ updateStability(+7); unlockInvestArea('sinapsis'); toast('⚡ Diagrama sináptico desbloqueado en Investigar'); },
+},
+];
+
+// ════════════════════════════════════════
+//  SURPRISES (10)
+// ════════════════════════════════════════
+const SURPRISES=[
+  {id:'s0',trigger:'phase2',icon:'⚡',title:'¡Nuevo síntoma: pupilas dilatadas!',text:'Las pupilas de Mateo están maxilatadas. Esto sugiere que la toxina está afectando el sistema nervioso autónomo además del motor. El nivel de toxina en plasma aumenta.',effect:()=>{updateStability(-6);updateToxina(+5);}},
+  {id:'s1',trigger:'phase3',icon:'🌀',title:'¡Mateo reporta alucinaciones!',text:'"Veo luces y formas raras." El cerebro de Mateo está siendo afectado por la toxina. La corteza visual está recibiendo señales distorsionadas por la sobreactivación sináptica.',effect:()=>{updateStability(-5);updateConciencia(-1);}},
+  {id:'s2',trigger:'phase4',icon:'🚨',title:'¡Segundo paciente — mismo caso!',text:'Otro alumno del mismo curso llega con síntomas similares. También comió las bayas. El equipo de neurología se divide. La presión sobre el box 4 aumenta.',effect:()=>{updateStability(-4);}},
+  {id:'s3',trigger:'alerts3',icon:'💊',title:'¡Antídoto identificado: neostigmina!',text:'Toxicología confirma: el antídoto es la neostigmina administrada con caución. Pero debe dosificarse correctamente — demasiado puede generar el efecto opuesto y empeorar los espasmos.',effect:()=>{updateStability(+5);updateToxina(-8);}},
+  {id:'s4',trigger:'alerts6',icon:'📊',title:'¡EEG muestra actividad anormal!',text:'El electroencefalograma muestra descargas eléctricas anormales en la corteza de Mateo. Las sinapsis están "disparando" en cascada por la acumulación de acetilcolina. El riesgo de convulsión aumenta.',effect:()=>{updateStability(-8);updateToxina(+4);}},
+  {id:'s5',trigger:'alerts2',icon:'📱',title:'¡Llamada del profe de biología!',text:'"Yo les mostré esa planta en clase pero para que no la tocaran." Resulta que Mateo reconoció la planta del herbario escolar pero no recordó la advertencia. La información no fue suficiente.',effect:()=>{updateStability(-2);}},
+  {id:'s6',trigger:'phase2b',icon:'🫀',title:'¡Bradicardia: corazón lento!',text:'El monitor cardíaco alarma: frecuencia cardíaca 42 bpm (normal: 60-100). El tronco encefálico también está regulando el corazón — la toxina está deprimiendo esa función también.',effect:()=>{updateStability(-9);updateFR(-1);}},
+  {id:'s7',trigger:'alerts9',icon:'🧬',title:'¡Confirmación: belladona!',text:'Toxicología confirma: planta identificada como Atropa belladonna (belladona). Histórica por su uso como veneno. Contiene atropina y escopolamina además del inhibidor de acetilcolinesterasa.',effect:()=>{updateStability(+3);updateToxina(-5);}},
+  {id:'s8',trigger:'phase3b',icon:'🌡️',title:'¡Fiebre alta: 39.8°C!',text:'Mateo desarrolla hipertermia (fiebre muy alta). La sobreactivación muscular por los espasmos continuos genera calor metabólico que el cuerpo no puede disipar. La temperatura alta también puede dañar las neuronas.',effect:()=>{updateStability(-6);updateToxina(+3);}},
+  {id:'s9',trigger:'alerts11',icon:'✅',title:'¡Primer signo de mejoría!',text:'Mateo logró responder verbalmente por primera vez: "¿Mamá?". La conciencia está mejorando. El antídoto está haciendo efecto en el espacio sináptico. Las sinapsis empiezan a "limpiarse".',effect:()=>{updateStability(+8);updateConciencia(+1);updateToxina(-6);}},
+];
+
+// ════════════════════════════════════════
+//  HELPS
+// ════════════════════════════════════════
+const HELPS=[
+  {
+    id:'adjunto',icon:'👨‍⚕️',name:'Consulta al Dr. Vega',desc:'El Dr. Vega te da una pista conceptual sobre la alerta activa.',maxUses:1,
+    fn:()=>{
+      const hints={
+        n1:'El tronco encefálico controla funciones automáticas. Sin pensarlo, respiramos. Si algo deprime esa estructura... ¿qué pasa?',
+        n2:'Cerebelo = coordinación y equilibrio. Cerebro = pensamiento. Tronco = vida automática. ¿Cuál falla cuando no puedes caminar recto?',
+        n3:'La confusión y las alucinaciones son señales de que el procesador central está interferido. ¿Cuál es ese procesador?',
+        n4:'La neurona recibe → procesa → transmite. ¿Cuál parte recibe la señal que llega de otras neuronas?',
+        n8:'La enzima que destruye el neurotransmisor se llama acetilcolinesterasa. Si se bloquea, ¿qué pasa con el neurotransmisor?',
+        n13:'Sigue la cadena: axón → espacio sináptico → neurotransmisor → receptor. ¿Dónde actúa la toxina para que la señal no pare?',
+        n19:'El trayecto: dendritas (reciben) → soma (integra) → axón (conduce) → espacio sináptico → neurotransmisor → receptor → respuesta.',
+        n21:'Tres estructuras, un mecanismo. Cerebelo (equilibrio), cerebro (pensamiento), tronco (respiración). La toxina actúa en el espacio sináptico.',
+      };
+      const cur=getCurrentAlertId();
+      openHintModal(hints[cur]||'El Dr. Vega no tiene pista específica para esta alerta. Revisa el mapa neurológico en Investigar.');
+    }
+  },
+  {
+    id:'pista',icon:'🔬',name:'Revisar Concepto Clave',desc:'Accede a un concepto biológico fundamental del caso.',maxUses:2,
+    fn:()=>{
+      const pistas=[
+        'La neurona tiene 4 partes clave: dendritas (reciben) → soma (integra) → axón (conduce) → terminal sináptico (libera NT). La mielina envuelve el axón para acelerar la conducción.',
+        'La sinapsis: axón libera NT al espacio sináptico → NT se une a receptor → señal continúa → enzima destruye NT → señal se detiene. La toxina bloquea esa destrucción.',
+        'SNC: encéfalo (cerebro + cerebelo + tronco encefálico) + médula espinal. Cerebro = pensamiento. Cerebelo = coordinación. Tronco = funciones vitales automáticas.',
+        'Los neurotransmisores son mensajeros químicos. Sin ellos, las neuronas no pueden comunicarse. Con demasiados (por bloqueo de su destrucción), la señal nunca para.',
+        'La vaina de mielina es como el plástico de un cable: aísla el axón para que el impulso viaje rápido y sin perderse. Sin mielina, la conducción sería lenta y débil.',
+      ];
+      openHintModal(pistas[Math.floor(Math.random()*pistas.length)]);
+    }
+  },
+  {
+    id:'examen',icon:'📊',name:'Resultado de Laboratorio Extra',desc:'Solicita un examen adicional con información clave.',maxUses:1,
+    fn:()=>{
+      openHintModal(`<strong style="color:var(--glow4)">Resultado: Neuroimagen de Urgencia (RM simple)</strong><br><br>
+      Cerebro: edema leve difuso — consistente con hipertermia y sobreactivación neuronal.<br>
+      Cerebelo: sin lesiones estructurales — disfunción reversible por toxina.<br>
+      Tronco encefálico: <span style="color:var(--glow2)">depresión funcional activa</span> — requiere monitoreo intensivo.<br><br>
+      <em style="color:var(--muted);font-size:12px">El daño es funcional, no estructural. Con el antídoto correcto y soporte vital, las estructuras pueden recuperar su función. El tiempo es crítico.</em>`);
+      updateStability(+4);
+    }
+  },
+];
+
+// ════════════════════════════════════════
+//  ENGINE + VITALS
+// ════════════════════════════════════════
+let currentAlertIdOpen=null;
+function getCurrentAlertId(){return currentAlertIdOpen;}
+let alertTimerInterval=null;
+let phaseTimers=[];
+let popupTimeout=null;
+
+function updateFR(delta){
+  S.fr=Math.max(0,Math.min(20,S.fr+delta));
+  const el=document.getElementById('v-fr');
+  if(el){el.textContent=S.fr;el.className='vital-val '+(S.fr<=6?'danger':S.fr<=10?'warning':'ok');}
+}
+function updateToxina(delta){
+  S.toxina=Math.max(0,Math.min(100,S.toxina+delta));
+  const el=document.getElementById('v-toxina');
+  if(el){el.textContent=S.toxina+'%';el.className='vital-val '+(S.toxina>=70?'danger':S.toxina>=40?'warning':'ok');}
+}
+function updateConciencia(delta){
+  S.conciencia=Math.max(0,Math.min(10,S.conciencia+delta));
+  const el=document.getElementById('v-conciencia');
+  if(el){el.textContent=S.conciencia+'/10';el.className='vital-val '+(S.conciencia<=3?'danger':S.conciencia<=6?'warning':'ok');}
+}
+function updateSinapsis(level){
+  S.sinapsis=level;
+  const el=document.getElementById('v-sinapsis');
+  if(el){el.textContent=level;el.className='vital-val '+(level==='↑↑↑'?'danger':level==='↑↑'?'warning':level==='↑'?'ok':'ok');}
+}
+function updateStabilityDisplay(){
+  const fill=document.getElementById('stab-fill');const pct=document.getElementById('stab-pct');
+  if(fill&&pct){fill.style.width=S.stability+'%';const c=S.stability>=70?'#39ff14':S.stability>=45?'#ffcc00':'#ff4b6e';fill.style.background=c;pct.style.color=c;pct.textContent=Math.round(S.stability)+'%';}
+}
+function updateStability(delta){
+  S.stability=Math.min(100,Math.max(5,S.stability+delta));
+  updateStabilityDisplay();
+  // update sinapsis display
+  if(S.stability>=70) updateSinapsis('Normal');
+  else if(S.stability>=50) updateSinapsis('↑');
+  else if(S.stability>=30) updateSinapsis('↑↑');
+  else updateSinapsis('↑↑↑');
+  saveGame();
+}
+
+function showToxReport(){
+  const section=document.getElementById('tox-section');const grid=document.getElementById('tox-grid');
+  if(section&&grid){section.style.display='';grid.innerHTML=`<div class="data-cell"><div class="dc-label">Sustancia</div><div class="dc-val purple">Inh. AChE</div></div><div class="data-cell"><div class="dc-label">NT afectado</div><div class="dc-val alert">Acetilcolina</div></div><div class="data-cell"><div class="dc-label">Nivel toxina</div><div class="dc-val alert">${S.toxina}%</div></div><div class="data-cell"><div class="dc-label">Antídoto</div><div class="dc-val" style="color:var(--glow4)">Neostigmina</div></div>`;}
+}
+
+function renderStress(){
+  const fill=document.getElementById('stress-fill');if(!fill) return;
+  const pct=Math.min(100,S.stressLevel*33);
+  fill.style.width=pct+'%';fill.style.background=S.stressLevel===0?'var(--glow3)':S.stressLevel===1?'var(--glow4)':'var(--glow2)';
+}
+
+function addStress(){
+  S.stressLevel++;S.errors++;renderStress();
+  const flash=document.getElementById('wrong-flash');flash.style.display='block';setTimeout(()=>{flash.style.display='none';},700);
+  if(S.stressLevel>=3){setTimeout(()=>triggerDeath('Las decisiones clínicas incorrectas permitieron que la toxina siguiera bloqueando las sinapsis de Mateo. El tronco encefálico cedió. Paro respiratorio.'),1200);}
+  else{const msgs=['⚠ Error clínico — La toxina avanza en el sistema de Mateo','⚠ Segundo error — Estado neurológico se deteriora. Actúa mejor.'];toast(msgs[S.stressLevel-1]||'⚠ Error clínico');}
+}
+
+function triggerDeath(cause){
+  document.getElementById('death-cause-text').textContent=cause||'Las decisiones clínicas incorrectas causaron el deterioro neurológico de Mateo.';
+  document.getElementById('death-alerts').textContent=S.alertsResolved+'/'+ALERTS.filter(a=>!a.instakill).length;
+  document.getElementById('death-errors').textContent=S.errors;
+  closeModal();clearSave();showScreen('s-death');
+}
+
+// ════════════════════════════════════════
+//  ENTRY SEQUENCE
+// ════════════════════════════════════════
+function beginSequence(){
+  showScreen('s-loading');
+  const bar=document.getElementById('loading-bar');const status=document.getElementById('loading-status');
+  const steps=[...document.querySelectorAll('#loading-steps .loading-step')];
+  const labels=['Validando credencial del residente.','Cargando monitoreo EEG — box 4.','Enlazando frecuencia respiratoria en tiempo real.','Analizando muestra de toxina con toxicología.','Caso crítico desplegado — prioridad máxima.'];
+  let idx=0;bar.style.width='0%';
+  steps.forEach(s=>{s.classList.remove('active','done');s.textContent=s.textContent.replace('[✓]','[ ]');});
+  const run=()=>{
+    if(idx>0){steps[idx-1].classList.remove('active');steps[idx-1].classList.add('done');steps[idx-1].textContent=steps[idx-1].textContent.replace('[ ]','[✓]');}
+    if(idx<steps.length){steps[idx].classList.add('active');status.textContent=labels[idx];bar.style.width=((idx+1)/steps.length*100)+'%';idx++;setTimeout(run,600);}
+    else{setTimeout(()=>{showScreen('s-checkin');document.getElementById('residentNameEntry')?.focus();},400);}
+  };
+  setTimeout(run,200);
+}
+
+function goToBriefing(){
+  const input=document.getElementById('residentNameEntry');const name=input?input.value.trim():'';
+  if(!name) return;
+  S.name=name.toUpperCase();
+  document.getElementById('hud-name').textContent=S.name;
+  document.getElementById('inf-resident').textContent=S.name;
+  showScreen('s-intro');
+}
+
+function launchCase(){
+  if(!S.name) return;
+  S.startTime=Date.now();showScreen('s-game');
+  renderStress();updateStabilityDisplay();
+  initAlerts();initInvestigation();initHelps();
+}
+
+// ════════════════════════════════════════
+//  ALERTS ENGINE
+// ════════════════════════════════════════
+function stripHTML(s=''){return s.replace(/<[^>]*>/g,'');}
+function wordCount(s=''){return stripHTML(s).trim().split(/\s+/).filter(Boolean).length;}
+function shuffleArray(arr){const c=[...arr];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c;}
+function balanceOptions(options){
+  const fillers=['en este caso clínico.','según los datos del caso.','en este contexto neurológico.','durante esta emergencia aguda.','para este cuadro de intoxicación.'];
+  const counts=options.map(o=>wordCount(o.text));const target=Math.max(...counts);
+  return options.map((o,i)=>{let txt=o.text.trim();let c=wordCount(txt);let f=0;while(target-c>3&&f<fillers.length){txt=txt.replace(/\.$/,'')+' '+fillers[(i+f)%fillers.length];c=wordCount(txt);f++;}return{...o,text:txt};});
+}
+function getPreparedOptions(id){
+  if(S.optionOrder[id]) return S.optionOrder[id];
+  const data=ALERTS.find(a=>a.id===id);if(!data||!data.options) return [];
+  const prep=shuffleArray(balanceOptions(data.options));S.optionOrder[id]=prep;return prep;
+}
+
+function initAlerts(){
+  const inbox=document.getElementById('alert-inbox');inbox.innerHTML='';
+  S.alertsResolved=0;S.totalCorrect=0;S.optionOrder={};
+  S.phasesUnlocked={1:false,2:false,3:false,4:false};S.surpriseFired={};S.resolvedIds=[];
+  phaseTimers.forEach(t=>clearTimeout(t));phaseTimers=[];
+  const p1=ALERTS.filter(a=>a.phase===1);
+  p1.forEach((a,i)=>{const t=setTimeout(()=>addAlertToInbox(a),i*700);phaseTimers.push(t);});
+  S.phasesUnlocked[1]=true;setPhase(1);
+  const t2=setTimeout(()=>{if(!S.phasesUnlocked[2])unlockPhase(2);},22000);phaseTimers.push(t2);
+  const t3=setTimeout(()=>{if(!S.phasesUnlocked[3])unlockPhase(3);},55000);phaseTimers.push(t3);
+  const t4=setTimeout(()=>{if(!S.phasesUnlocked[4])unlockPhase(4);},100000);phaseTimers.push(t4);
+  const ts=setTimeout(()=>maybeFire('s5'),20000);phaseTimers.push(ts);
+}
+
+function unlockPhase(phase){
+  if(S.phasesUnlocked[phase]) return;
+  S.phasesUnlocked[phase]=true;setPhase(phase);
+  toast({2:'🟠 FASE 2 — Resultados de toxicología. El mecanismo queda al descubierto.',3:'🔴 FASE 3 — Análisis profundo. Mateo necesita respuestas rápidas.',4:'🟢 FASE 4 — Estabilización. Prepara el informe de alta.'}[phase]||'');
+  ALERTS.filter(a=>a.phase===phase).forEach((a,i)=>{const t=setTimeout(()=>addAlertToInbox(a),i*600);phaseTimers.push(t);});
+}
+
+function checkPhaseProgression(){
+  const r=S.totalCorrect;
+  if(r>=4&&!S.phasesUnlocked[2]) unlockPhase(2);
+  if(r>=8&&!S.phasesUnlocked[3]) unlockPhase(3);
+  if(r>=14&&!S.phasesUnlocked[4]) unlockPhase(4);
+  if(r===2) setTimeout(()=>maybeFire('alerts2'),500);
+  if(r===3) setTimeout(()=>maybeFire('alerts3'),500);
+  if(r===5) setTimeout(()=>{maybeFire('phase2');maybeFire('phase2b');},500);
+  if(r===6) setTimeout(()=>maybeFire('alerts6'),500);
+  if(r===9) setTimeout(()=>{maybeFire('alerts9');maybeFire('phase3b');},500);
+  if(r===11) setTimeout(()=>maybeFire('alerts11'),500);
+  if(r>=13&&!S.surpriseFired['phase3']) setTimeout(()=>maybeFire('phase3'),500);
+  if(r>=17&&!S.surpriseFired['phase4']) setTimeout(()=>maybeFire('phase4'),500);
+  // unlock informe when all non-instakill non-text answered correctly
+  const total=ALERTS.filter(a=>!a.instakill&&!a.isText).length;
+  if(S.totalCorrect>=total&&!S.canGoInforme){
+    S.canGoInforme=true;
+    document.getElementById('informe-btn-wrap').style.display='';
+    toast('🎉 ¡Todo respondido correctamente! — Informe de Alta habilitado para Mateo');
+  }
+}
+
+function maybeFire(id){
+  if(S.surpriseFired[id]) return;
+  const s=SURPRISES.find(s=>s.id===id)||SURPRISES.find(s=>s.trigger===id);
+  if(!s) return;
+  S.surpriseFired[id]=true;
+  setTimeout(()=>fireSurprise(s),600);
+}
+function fireSurprise(surp){
+  document.getElementById('surp-icon').textContent=surp.icon;
+  document.getElementById('surp-title').textContent=surp.title;
+  document.getElementById('surp-text').textContent=surp.text;
+  document.getElementById('surprise-overlay').classList.add('show');
+  if(surp.effect) surp.effect();
+}
+function closeSurprise(){document.getElementById('surprise-overlay').classList.remove('show');}
+
+function showAlertPopup(alertData){
+  if(popupTimeout) clearTimeout(popupTimeout);
+  const popup=document.getElementById('alert-popup');
+  document.getElementById('popup-type').textContent=alertData.typeLabel;
+  document.getElementById('popup-title').textContent=alertData.title;
+  document.getElementById('popup-sub').textContent=alertData.preview;
+  popup.className='alert-popup '+(alertData.type||'critical')+(alertData.instakill?' critical':'');
+  popup.classList.add('show');
+  popupTimeout=setTimeout(()=>popup.classList.remove('show'),5000);
+}
+function goToAlerts(){
+  document.getElementById('alert-popup').classList.remove('show');
+  switchTab('alertas',document.querySelector('.tab-btn:nth-child(2)'));
+}
+
+function addAlertToInbox(alertData,skipPopup=false){
+  if(document.getElementById('alert-'+alertData.id)) return;
+  const inbox=document.getElementById('alert-inbox');
+  const el=document.createElement('div');
+  el.className='alert-item unread'+(alertData.type==='nurse'?' nurse-blink':'');
+  el.id='alert-'+alertData.id;
+  el.innerHTML=`<div class="alert-type ${alertData.type}">${alertData.typeLabel}</div>
+    <div class="alert-title">${alertData.instakill?'⚡ ':''}${alertData.title}</div>
+    <div class="alert-preview">${alertData.preview}</div>
+    <span class="alert-badge badge-new">NUEVO</span>`;
+  el.addEventListener('click',()=>openAlert(alertData.id));
+  inbox.appendChild(el);updateAlertBadge();
+  const tabBtn=document.querySelector('.tab-btn:nth-child(2)');
+  if(tabBtn){tabBtn.style.color='var(--glow2)';setTimeout(()=>tabBtn.style.color='',1500);}
+  if(!skipPopup) showAlertPopup(alertData);
+}
+
+function updateAlertBadge(){
+  const unread=document.querySelectorAll('.alert-item.unread').length;
+  const badge=document.getElementById('alert-badge');
+  if(badge){badge.textContent=unread;badge.style.display=unread>0?'':'none';}
+}
+
+function openAlert(id){
+  const a=ALERTS.find(a=>a.id===id);if(!a) return;
+  currentAlertIdOpen=id;
+  const el=document.getElementById('alert-'+id);
+  if(el){el.classList.remove('unread','nurse-blink');const b=el.querySelector('.alert-badge');if(b)b.style.display='none';}
+  updateAlertBadge();
+  const opts=a.options?getPreparedOptions(id):[];
+  const letters=['A','B','C','D'];
+  let dataHtml='';
+  if(a.dataHighlight){dataHtml=`<div class="data-highlight">${a.dataHighlight.map(d=>`<div class="dh-row"><div class="dh-key">${d.key} <span style="color:var(--muted);font-size:9px">${d.note||''}</span></div><div class="dh-val ${d.alert?'red':''}${d.purple?' purple':''}">${d.val}</div></div>`).join('')}</div>`;}
+  let optHtml='';
+  if(a.isText){
+    const resolved=S.resolvedIds.includes(id);
+    optHtml=`<textarea class="text-area-q" id="text-ans-${id}" placeholder="${a.placeholder||''}" ${resolved?'disabled':''}></textarea>
+    ${!resolved?`<button class="btn-submit" onclick="submitTextAnswer('${id}')">REGISTRAR REFLEXIÓN →</button>`:''}
+    <div class="feedback-box ${resolved?'show correct':''}" id="fb-${id}"><div class="feedback-title">Reflexión registrada</div><div class="feedback-text">${a.feedbackText||''}</div></div>`;
+  } else if(opts.length){
+    const resolved=S.resolvedIds.includes(id);
+    if(!resolved){
+      optHtml=`<div class="question-prompt">${a.question}</div><div class="options-list">${opts.map((o,i)=>`<button class="opt-btn" id="opt-${id}-${i}" onclick="submitAnswer('${id}',${i})"><span class="opt-letter">${letters[i]}</span><span>${o.text}</span></button>`).join('')}</div><div class="feedback-box" id="fb-${id}"></div>`;
+    } else {
+      optHtml=`<div class="question-prompt">${a.question}</div><div class="options-list">${opts.map((o,i)=>`<button class="opt-btn${o.correct?' correct':''}" disabled><span class="opt-letter">${letters[i]}</span><span>${o.text}</span></button>`).join('')}</div><div class="feedback-box show correct" id="fb-${id}"><div class="feedback-title">✅ Respondido correctamente</div><div class="feedback-text">${a.feedbackOk.text}</div></div>`;
+    }
+  }
+  let timerHtml='';
+  if(a.timed&&a.timeLimit&&!S.resolvedIds.includes(id)){timerHtml=`<div class="modal-timer">⏱ TIEMPO:<span class="modal-timer-val" id="timer-val-${id}">${a.timeLimit}</span>s</div>`;}
+  const instakillWarn=a.instakill?`<div style="background:rgba(255,0,0,.15);border:2px solid #ff4040;padding:10px;margin-bottom:14px;font-family:var(--mono);font-size:11px;color:#ff6060;letter-spacing:1px">⚡ ALERTA DE MÁXIMA CRITICIDAD — Un error aquí puede ser fatal para Mateo.</div>`:'';
+  const typeClass={critical:'mtype-critical',nurse:'mtype-nurse',lab:'mtype-lab',neuro:'mtype-neuro'}[a.type]||'mtype-nurse';
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="modal-type ${a.instakill?'mtype-instakill':typeClass}">${a.typeLabel}</div>
+    <div class="modal-title">${a.title}</div>
+    ${timerHtml}${instakillWarn}
+    <div class="modal-narrative">${a.narrative||''}</div>
+    ${dataHtml}${optHtml}
+    <button class="btn-close-modal" onclick="closeModal()">✕ CERRAR ALERTA</button>
+  `;
+  document.getElementById('modal').classList.add('open');
+  if(a.timed&&a.timeLimit&&!S.resolvedIds.includes(id)) startTimer(id,a.timeLimit);
+}
+
+function startTimer(id,seconds){
+  if(alertTimerInterval) clearInterval(alertTimerInterval);
+  let r=seconds;
+  const tick=()=>{
+    const el=document.getElementById('timer-val-'+id);
+    if(!el){clearInterval(alertTimerInterval);return;}
+    el.textContent=r;el.className='modal-timer-val'+(r<=10?' low':'');
+    if(r<=0){clearInterval(alertTimerInterval);if(!S.resolvedIds.includes(id)){toast('⏱ Tiempo agotado — Mateo se deteriora');updateStability(-6);updateToxina(+5);addStress();markResolved(id,false);closeModal();}}
+    r--;
+  };tick();alertTimerInterval=setInterval(tick,1000);
+}
+
+function submitAnswer(alertId,optIdx){
+  if(alertTimerInterval) clearInterval(alertTimerInterval);
+  if(S.resolvedIds.includes(alertId)) return;
+  const opts=getPreparedOptions(alertId);const chosen=opts[optIdx];const a=ALERTS.find(a=>a.id===alertId);
+  if(!chosen||!a) return;
+  document.querySelectorAll(`[id^="opt-${alertId}-"]`).forEach(b=>b.disabled=true);
+  const correct=chosen.correct;
+  document.getElementById('opt-'+alertId+'-'+optIdx)?.classList.add(correct?'correct':'incorrect');
+  if(!correct) opts.forEach((o,i)=>{if(o.correct) document.getElementById('opt-'+alertId+'-'+i)?.classList.add('correct');});
+  const fb=document.getElementById('fb-'+alertId);
+  if(fb){fb.className='feedback-box show '+(correct?'correct':'incorrect');fb.innerHTML=`<div class="feedback-title">${correct?a.feedbackOk.title:a.feedbackFail.title}</div><div class="feedback-text">${correct?a.feedbackOk.text:a.feedbackFail.text}</div>`;}
+  if(correct){a.onCorrect&&a.onCorrect();markResolved(alertId,true);}
+  else{a.onFail&&a.onFail();if(a.instakill){triggerDeath(a.feedbackFail.text);return;}addStress();markResolved(alertId,false);}
+  saveGame();
+}
+
+function submitTextAnswer(alertId){
+  const ta=document.getElementById('text-ans-'+alertId);
+  if(!ta||ta.value.trim().length<15){toast('Escribe una explicación más desarrollada');return;}
+  const fb=document.getElementById('fb-'+alertId);if(fb) fb.className='feedback-box show correct';
+  ta.disabled=true;
+  document.querySelector(`[onclick="submitTextAnswer('${alertId}')"]`)?.setAttribute('disabled','true');
+  const a=ALERTS.find(a=>a.id===alertId);if(a&&a.onSubmit) a.onSubmit();
+  markResolved(alertId,true);saveGame();
+}
+
+function markResolved(id,correct){
+  const el=document.getElementById('alert-'+id);
+  if(el){el.classList.remove('unread','nurse-blink');el.classList.add('resolved');
+    const badge=el.querySelector('.alert-badge');
+    if(badge){badge.className='alert-badge badge-ok';badge.textContent=correct?'✓ OK':'✗';badge.style.display='';}}
+  if(correct&&!S.resolvedIds.includes(id)){S.resolvedIds.push(id);S.alertsResolved++;S.totalCorrect++;}
+  else if(!correct&&!S.resolvedIds.includes(id)){S.resolvedIds.push(id);S.alertsResolved++;}
+  checkPhaseProgression();
+  if(document.querySelectorAll('.alert-item:not(.resolved)').length===0) document.getElementById('all-done-msg').style.display='block';
+}
+
+function openHintModal(content){
+  document.getElementById('modal-inner').innerHTML=`<div class="modal-type mtype-neuro">💡 CONCEPTO CLAVE</div><div class="modal-title">Pista Neurológica</div><div class="modal-narrative">${content}</div><button class="btn-close-modal" onclick="closeModal()">✕ CERRAR</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){if(alertTimerInterval)clearInterval(alertTimerInterval);document.getElementById('modal').classList.remove('open');currentAlertIdOpen=null;}
+function closeModalOutside(e){if(e.target===document.getElementById('modal'))closeModal();}
+
+function setPhase(n){
+  S.phase=n;
+  const el=document.getElementById('hud-phase');if(el) el.textContent='FASE '+n;
+  const labels={
+    1:'🟡 FASE 1 — EVALUACIÓN INICIAL: Revisa el expediente y responde las primeras alertas del box 4.',
+    2:'🟠 FASE 2 — ANÁLISIS TOXICOLÓGICO: Los resultados revelan el mecanismo de la toxina.',
+    3:'🔴 FASE 3 — ANÁLISIS PROFUNDO: Conecta la neurona, la sinapsis y el SNC con los síntomas.',
+    4:'🟢 FASE 4 — CIERRE CLÍNICO: Mateo se estabiliza. Prepara el informe de alta.',
+  };
+  const notice=document.getElementById('phase-notice');if(notice&&labels[n]) notice.innerHTML=labels[n];
+}
+
+function initInvestigation(){
+  document.getElementById('invest-grid').innerHTML=INVEST_AREAS.map(a=>`
+    <div class="invest-btn ${a.locked?'locked-inv':''}" id="ibtn-${a.id}" onclick="openInvestArea('${a.id}')">
+      <div class="invest-icon">${a.icon}</div>
+      <div class="invest-label">${a.label}</div>
+      <div class="invest-status">${a.locked?'🔒 BLOQUEADO':'Disponible'}</div>
+    </div>`).join('');
+}
+function unlockInvestArea(id){
+  const area=INVEST_AREAS.find(a=>a.id===id);if(!area) return;area.locked=false;
+  const btn=document.getElementById('ibtn-'+id);
+  if(btn){btn.classList.remove('locked-inv');btn.querySelector('.invest-status').textContent='Disponible';}
+}
+function openInvestArea(id){
+  const area=INVEST_AREAS.find(a=>a.id===id);if(!area) return;
+  if(area.locked){toast('Esta sección se desbloqueará más adelante.');return;}
+  const btn=document.getElementById('ibtn-'+id);if(btn) btn.classList.add('unlocked');
+  if(!S.investUnlocked.includes(id)){S.investUnlocked.push(id);area.effect&&area.effect();}
+  document.getElementById('modal-inner').innerHTML=`<div class="modal-type mtype-neuro">🔍 INVESTIGACIÓN</div><div class="modal-title">${area.title}</div><div class="modal-narrative">${area.content}</div><button class="btn-close-modal" onclick="closeModal()">✕ CERRAR</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function initHelps(){
+  document.getElementById('help-section').innerHTML=HELPS.map(h=>`
+    <div class="help-card"><div class="help-icon">${h.icon}</div>
+      <div><div class="help-name">${h.name}</div><div class="help-desc">${h.desc}</div>
+      <div class="help-uses" id="help-uses-${h.id}">Usos: ${S.helpUses[h.id]}</div>
+      <button class="btn-use-help" id="help-btn-${h.id}" onclick="useHelp('${h.id}')" ${S.helpUses[h.id]<=0?'disabled':''}>USAR AYUDA</button></div>
+    </div>`).join('');
+}
+function useHelp(id){
+  if(S.helpUses[id]<=0){toast('Ya usaste todas las instancias de esta ayuda');return;}
+  S.helpUses[id]--;document.getElementById('help-uses-'+id).textContent=`Usos: ${S.helpUses[id]}`;
+  if(S.helpUses[id]===0) document.getElementById('help-btn-'+id).disabled=true;
+  HELPS.find(h=>h.id===id)?.fn();
+}
+
+function goToInforme(){showScreen('s-informe');}
+function submitInforme(){
+  const fields=['inf-1','inf-2','inf-3','inf-4','inf-5'];
+  const filled=fields.filter(id=>document.getElementById(id)?.value.trim().length>30);
+  if(filled.length<4){toast('Completa al menos 4 secciones antes de dar de alta a Mateo');return;}
+  document.getElementById('fs-stability').textContent=Math.round(S.stability)+'%';
+  document.getElementById('fs-alerts').textContent=S.totalCorrect+'/'+ALERTS.filter(a=>!a.isText).length;
+  document.getElementById('fs-errors').textContent=S.errors;
+  clearSave();showScreen('s-final');
+}
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function switchTab(name,btnEl){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btnEl) btnEl.classList.add('active');
+}
+let toastTimer=null;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('visible');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3200);}
+
+function restartGame(){
+  phaseTimers.forEach(t=>clearTimeout(t));phaseTimers=[];
+  if(alertTimerInterval) clearInterval(alertTimerInterval);
+  Object.assign(S,{name:'',stability:25,fr:8,toxina:72,conciencia:3,sinapsis:'↑↑↑',phase:1,alertsResolved:0,totalCorrect:0,errors:0,investUnlocked:[],helpUses:{adjunto:1,pista:2,examen:1},surpriseFired:{},phasesUnlocked:{1:false,2:false,3:false,4:false},canGoInforme:false,startTime:null,optionOrder:{},resolvedIds:[],stressLevel:0,});
+  INVEST_AREAS.forEach(a=>{if(a.id==='sinapsis') a.locked=true;});
+  clearSave();
+  const entry=document.getElementById('residentNameEntry');if(entry) entry.value='';
+  const btn=document.getElementById('btnCheckin');if(btn) btn.disabled=true;
+  document.getElementById('informe-btn-wrap').style.display='none';
+  document.getElementById('alert-inbox').innerHTML='';
+  document.getElementById('all-done-msg').style.display='none';
+  document.getElementById('alert-badge').style.display='none';
+  document.querySelectorAll('.inf-textarea').forEach(t=>t.value='');
+  updateFR(0);updateToxina(0);updateConciencia(0);updateSinapsis('↑↑↑');renderStress();updateStabilityDisplay();
+  showScreen('s-cover');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('alert-badge').style.display='none';
+  const entry=document.getElementById('residentNameEntry');const btn=document.getElementById('btnCheckin');
+  if(entry&&btn) entry.addEventListener('input',e=>{btn.disabled=!e.target.value.trim();});
+});
+</script>
+</body>
+</html>
